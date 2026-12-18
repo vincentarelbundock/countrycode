@@ -11,6 +11,7 @@ stopifnot(identical(
   names(gw),
   c("statenumber", "stateid", "countryname", "start", "end")
 ))
+write_codes(gw, "dictionary/gw-intervals.csv")
 names(gw) <- c("gwn", "gwc", "country", "birth", "death")
 gw$country <- sub(" \\((Prussia|Annam).*", "", gw$country)
 gw$country[gw$country == "Vietnam, Republic of"] <- "Republic of Vietnam"

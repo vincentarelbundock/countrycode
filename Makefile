@@ -1,4 +1,4 @@
-.PHONY: help website serve reference dictionary \
+.PHONY: help website serve reference dictionary check-legacy fuzz-legacy \
 	r-document r-check r-install r-test r-build r-lint \
 	py-install py-test py-lint py-coverage py-build py-publish
 
@@ -9,6 +9,12 @@ help:  ## Display this help screen
 dictionary: ## rebuild R and Python dictionaries from local sources using base R
 	Rscript --vanilla scripts/build-dictionary.R
 	@if git cat-file -e HEAD:r/data/codelist.rda 2>/dev/null; then Rscript --vanilla scripts/audit-dictionary.R; fi
+
+check-legacy: ## Check public data and exact conversions against pre-directed mappings
+	python3 r/regression/run.py
+
+fuzz-legacy: ## Compare legacy conversions with GitHub main (set FUZZ_ARGS for options)
+	python3 sandbox/fuzz/run.py $(FUZZ_ARGS)
 
 r-document:  ## generate R package documentation
 	Rscript -e "devtools::document('r')"

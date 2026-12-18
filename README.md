@@ -127,6 +127,58 @@ countrycode(
 # ['SRB', 'Unknown']
 ```
 
+### When two countries share a code
+
+CoW uses `RUS` for both the Soviet Union and Russia. Without a date
+`countrycode()` returns Russia. With a year, it can distinguish them.
+
+```r
+countrycode(c("RUS", "RUS"), "cowc", "p4c", date = c(1980, 2000))
+# [1] "USR" "RUS"
+
+countrycode("USSR", "country.name", c("iso3c", "p4c"), mode = "strict")
+# [1] "USR"
+```
+
+```python
+from countrycode import countrycode
+
+countrycode(["RUS", "RUS"], "cowc", "p4c", date=[1980, 2000])
+# ['USR', 'RUS']
+
+countrycode("USSR", "country.name", ["iso3c", "p4c"], mode="strict")
+# 'USR'
+```
+
+By default, legacy mode maps the Soviet Union to modern ISO `RUS`. That
+conversion loses information. Converting back gives Russia. Strict mode
+skips this reconciliation and tries Polity IV for the original Soviet input.
+Both modes allow codes the source deliberately shares.
+
+Supply one year or calendar day for all inputs, or one per input with
+the same precision. Use R `Date` or Python `datetime.date` for days.
+A year selects the entity covering the most distinct days, then the code
+covering the most days within that entity's coverage. Ties and unresolved
+boundaries give missing results. Annual records can answer year queries
+only. For example, Gleditsch–Ward records `GDR` through 1990-10-02, while
+CoW supplies annual observations. Dated lookups use documented coverage
+in CoW, Polity IV/V, V-Dem and Gleditsch–Ward. A missing date or absent
+coverage gives a missing result, including for undated ISO assignments.
+
+Pass `decisions="matches.csv"` to inspect the dictionary result for each
+distinct input, date and destination before fallback and replacement.
+The file records the entity, method, whether a reverse lookup loses
+identity, and a reason when available. Edit only `override`. Leave it empty
+to accept the result, enter a replacement code, or enter `<NA>` to clear
+that destination and allow fallback. Reuse the file in R or Python with
+`custom_match="matches.csv"` and the same schemes and date precision.
+Keep identifiers as text when editing. Use a different path for a new export.
+Negative and fractional source numbers can be corrected in the file.
+Numeric replacement codes must be nonnegative integers. In Python, use
+strings for character origins when reading or writing decisions. A CSV
+cannot distinguish a code like `"100"` from the integer `100` in that column.
+These options require the default built-in matcher.
+
 ## Dictionary updates
 
 Country names, translations, codes, and classifications follow their upstream

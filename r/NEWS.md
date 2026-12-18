@@ -2,6 +2,44 @@
 
 ## Development
 
+* **Backward compatibility for undated conversions.** `countrycode()`
+  defaults to `mode = "legacy"`. The new mapping logic leaves all ten
+  public dictionary files unchanged compared with `main` at `5c70db1`.
+  We checked every populated code in all 32 exact-match origin columns,
+  plus missing inputs, against all 764 destinations. Values, result types,
+  and warning messages matched in all 5,389,256 comparisons per language.
+* We also compared 10,011 calls per language (244,107 inputs, seed 394)
+  covering multilingual names, malformed inputs, overrides, and destination
+  fallback. Only inputs involving the Soviet Union returned different
+  values. We observed no changes in error behavior.
+* Ambiguity warnings can list different candidate matches or show them
+  in a different order.
+* Dated English names such as Russia, Germany, Vietnam and Yemen now
+  follow historical source labels. V-Dem conversions also link Prussia,
+  pre-partition Korea and Gran Colombia during shared coverage.
+* An unnamed character string in `custom_match` must now point to an
+  existing decision CSV. Previously it was silently ignored. Use a named
+  vector for direct replacements.
+* `countrycode()` now distinguishes the Soviet Union from Russia. Soviet
+  names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
+  Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate
+  historical assignments using available years or days.
+* Dated conversions link CoW Hesse Electoral to Gleditsch–Ward
+  Hesse-Kassel and Hesse Grand Ducal to Hesse-Darmstadt during shared
+  coverage. CoW and Gleditsch–Ward also agree on Württemberg.
+  Each source retains its own cutoff.
+* Dated Gleditsch–Ward conversions distinguish the Soviet Union, West
+  Germany and North Vietnam from their successors. Decision files check
+  English names by converting them back at the same date. Unmatched signed
+  and fractional numbers can be corrected in a decision file.
+* Preserve CoW and Polity transition-year observations for dated lookups,
+  including West Germany in 1990 and the Soviet Union in 1922. Link
+  Prussia, unified Yemen, West Germany and North Vietnam across sources
+  during shared coverage.
+* Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
+  `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
+  and pass an edited CSV to `custom_match` to override individual results.
+
 * Update Correlates of War through 2024 and Gleditsch–Ward through 2020.
   CoW numeric code 345 now identifies Serbia in the cross-section. The panel
   retains Yugoslavia (YUG) through 2005 and Serbia (SRB) from 2006.

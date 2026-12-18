@@ -1,0 +1,28 @@
+source,selector,key,expected_count,public_ccid,ccid,reason,start,end
+polity4,label,USSR,70,RUS,SUHH,Polity Soviet observations (#393),1922,1991
+polity5,label,USSR,70,RUS,SUHH,Polity Soviet observations (#393),1922,1991
+cow,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+vdem,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+cow,label,Hesse Electoral,51,XHEL,XHKA,GW v7 identifies CoW 273 as Hesse-Kassel (Electoral) in the overlapping years,1816,1866
+cow,label,Hesse Grand Ducal,52,XHGD,XHDA,GW v7 identifies CoW 275 as Hesse-Darmstadt (Ducal) in the overlapping years,1816,1867
+gw,interval,Russia (Soviet Union),1,RUS,RUS,Before Polity USSR series,1816-01-01,1922
+gw,interval,Russia (Soviet Union),1,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+gw,interval,Russia (Soviet Union),1,RUS,RUS,After Polity USSR series,1992,2020-12-31
+gw,interval,German Federal Republic,1,DEU,XGFR,GW GDR membership through 1990-10-02,1949-09-21,1990-10-02
+gw,interval,German Federal Republic,1,DEU,DEU,Unified Germany after GW GDR membership,1990-10-03,2020-12-31
+gw,interval,"Vietnam, Democratic Republic of",1,,VDVN,Polity DRV series through 1975,1954-05-01,1975
+gw,interval,"Vietnam, Democratic Republic of",1,,VNM,Polity VIE series from 1976,1976,2020-12-31
+gw,interval,Württemberg,1,,XWUE,GW 271 WRT and CoW 271 WRT match Polity Wuerttemburg across their common coverage,1816-01-01,1871-01-17
+cow,label,Vietnam,22,VNM,VDVN,CoW 816 DRV matches Polity Vietnam North before reunification,1954,1975
+vdem,label,Würtemberg,83,XWUR,XWUE,Württemberg alias consistent with GW and CoW 271 WRT,1789,1871
+gw,interval,Yemen (Arab Republic of Yemen),1,XYEY,XYEY,GW YPR membership through 1990-05-21,1918-10-30,1990-05-21
+gw,interval,Yemen (Arab Republic of Yemen),1,XYEY,YEM,Unified Yemen after GW YPR membership,1990-05-22,2020-12-31
+gw,interval,Germany (Prussia),1,DEU,XPRU,Polity GMY Prussia through 1867,1816-01-01,1867
+gw,interval,Germany (Prussia),1,DEU,DEU,Polity GMY Germany from 1868,1868,1945-05-07
+cow,label,Germany,52,DEU,XPRU,Polity GMY Prussia through 1867,1816,1867
+vdem,label,Germany,41,DEU,XGFR,V-Dem 77 alongside East Germany before reunification,1949,1989
+vdem,label,Vietnam,22,VNM,VDVN,V-Dem 34 alongside South Vietnam during Polity DRV coverage,1954,1975
+vdem,label,Yemen,72,YEM,XYEY,V-Dem Yemen within GW North Yemen coverage before unification,1918,1989
+vdem,label,Germany,68,DEU,XPRU,Polity GMY Prussia through 1867,1800,1867
+vdem,label,South Korea,110,KOR,XKOR,Polity KOR before V-Dem records Japanese occupation,1800,1909
+vdem,label,Colombia,11,COL,XGCL,Polity GCL before COL begins in 1832,1821,1831

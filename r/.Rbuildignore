@@ -24,3 +24,4 @@ Makefile
 ^_quarto$
 .claude/
 ^\.scrutin$
+^regression$

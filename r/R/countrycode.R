@@ -10,17 +10,13 @@
 #' please see the documentation for the [`codelist`][codelist] conversion
 #' dictionary.
 #'
-#' Panel data (i.e., country-year) can pose particular problems when
-#' converting codes. For instance, some countries like Vietnam or Serbia go
-#' through political transitions that justify changing codes over time. This
-#' can pose problems when using codes from organizations like CoW or Polity IV,
-#' which produce codes in country-year format. Instead of converting codes
-#' using `countrycode()`, we recommend that users use the
-#' [`codelist_panel`][codelist_panel] data.frame as a base into which they can
-#' merge their other data. This data.frame includes most relevant code, and is
-#' already "reconciled" to ensure that each political unit is only represented
-#' by one row in any given year. From there, it is just a matter of using [merge()]
-#' to combine different datasets which use different codes.
+#' Use `date` to distinguish assignments in CoW, Polity IV/V, V-Dem and
+#' Gleditsch-Ward. Ties, gaps and unsupported dated schemes give missing
+#' results. For a reconciled country-year table see [codelist_panel].
+#' The dated, strict and CSV options require the built-in matcher.
+#' To override one decision, edit the CSV's `override` column and pass its
+#' path to `custom_match`. Blank accepts the result and `<NA>` clears it
+#' before the next destination is tried.
 #'
 #' @param sourcevar Vector which contains the codes or country names to be
 #'   converted (character or factor)
@@ -51,7 +47,12 @@
 #'   \item "origin.valid" attribute: a character vector with the names
 #'     of columns that are accepted as valid origin codes.
 #'   }
-#' @param custom_match A named vector which supplies custom origin and
+#' @param mode `"legacy"` permits reviewed reconciliations. `"strict"` skips them.
+#' @param decisions Optional path to a UTF-8 CSV of dictionary decisions.
+#' @param date Calendar year or `Date`, scalar or one per observation. Years
+#'   select the unique longest-covered entity and then code. Annual records
+#'   alone cannot resolve an exact day. Omit for the static dictionary.
+#' @param custom_match An unnamed path to an edited decision CSV or a named vector which supplies custom origin and
 #'   destination matches that will supercede any matching default result. The name
 #'   of each element will be used as the origin code, and the value of each
 #'   element will be used as the destination code. Values supplied via
@@ -69,6 +70,9 @@
 #' @aliases countrycode
 #' @examples
 #' library(countrycode)
+#'
+#' countrycode(c("RUS", "RUS"), "cowc", "p4c", date = c(1980, 2000))
+#' countrycode("USSR", "country.name", c("iso3c", "p4c"), mode = "strict", warn = FALSE)
 #'
 #' # ISO to Correlates of War
 #' countrycode(c('USA', 'DZA'), origin = 'iso3c', destination = 'cown')
@@ -97,7 +101,10 @@ countrycode <- function(
   nomatch = NA,
   custom_dict = NULL,
   custom_match = NULL,
-  origin_regex = NULL
+  origin_regex = NULL,
+  mode = "legacy",
+  decisions = NULL,
+  date = NULL
 ) {
   # default dictionary
   if (is.null(custom_dict)) {
@@ -275,43 +282,151 @@ countrycode <- function(
     }
   }
 
-  out <- rep(NA, length(sourcevar))
-  for (dest in destination) {
-    if (length(destination) == 1) {
-      out <- countrycode_convert(
-        ## user-supplied arguments
-        sourcevar = sourcevar,
-        origin = origin,
-        destination = dest,
-        warn = warn,
-        nomatch = nomatch,
-        custom_dict = custom_dict,
-        custom_match = custom_match,
-        origin_regex = origin_regex,
-        ## countrycode-supplied arguments
-        origin_vector = origin_vector,
-        dictionary = dictionary
-      )
-    } else {
-      out <- ifelse(
-        is.na(out),
-        countrycode_convert(
-          ## user-supplied arguments
-          sourcevar = sourcevar,
-          origin = origin,
-          destination = dest,
-          warn = warn,
-          nomatch = nomatch,
-          custom_dict = custom_dict,
-          custom_match = custom_match,
-          origin_regex = origin_regex,
-          ## countrycode-supplied arguments
-          origin_vector = origin_vector,
-          dictionary = dictionary
-        ),
-        out
+  if (
+    !is.character(mode) ||
+      length(mode) != 1L ||
+      !mode %in% c("strict", "legacy")
+  ) {
+    stop("mode must be 'legacy' or 'strict'")
+  }
+  directed <- is.null(custom_dict) &&
+    origin_regex == (origin %in% attr(dictionary, "origin_regex"))
+  path <- is.character(custom_match) &&
+    length(custom_match) == 1L &&
+    is.null(names(custom_match))
+  if (path && (!file.exists(custom_match) || dir.exists(custom_match))) {
+    stop("custom_match must be a named vector or an existing decision CSV")
+  }
+  if (
+    !directed &&
+      (mode == "strict" || !is.null(date) || path || !is.null(decisions))
+  ) {
+    stop("Directed options require the default built-in matcher")
+  }
+  if (
+    !is.null(decisions) &&
+      (!is.character(decisions) ||
+        length(decisions) != 1L ||
+        !is.null(names(decisions)) ||
+        is.na(decisions) ||
+        !nzchar(decisions))
+  ) {
+    stop("decisions must be a file path")
+  }
+  if (directed) {
+    if (is.character(origin_vector) && is.numeric(dictionary[[origin]])) {
+      stop(
+        sprintf("To convert a `%s` code, `sourcevar` must be numeric.", origin),
+        call. = FALSE
       )
     }
+    idx <- mapping_index(dictionary)
+    strict <- mode == "strict"
+    keys <- date_keys(date, length(sourcevar))
+    edits <- list()
+    if (path) {
+      if (
+        !is.null(decisions) &&
+          normalizePath(custom_match, mustWork = FALSE) ==
+            normalizePath(decisions, mustWork = FALSE)
+      ) {
+        stop("Cannot overwrite the input decisions file")
+      }
+      edits <- read_edits(custom_match, origin, destination, keys, dictionary)
+      custom_match <- NULL
+    }
+    input <- as.character(origin_vector)
+    # Match once per normalized input and date, retaining original positions.
+    lookup <- if (is.null(date)) input else decision_key(input, keys)
+    lookup[is.na(input)] <- NA_character_
+    take <- which(!duplicated(lookup))
+    pos <- match(lookup, lookup[take])
+    decoded <- decode_inputs(
+      input[take],
+      keys[take],
+      origin,
+      dictionary,
+      strict,
+      idx
+    )
+    reports <- list()
+  }
+  out <- rep(NA, length(sourcevar))
+  for (dest in destination) {
+    if (!anyNA(out) && is.null(decisions) && length(destination) > 1L) {
+      break
+    }
+    result <- NULL
+    overrides <- NULL
+    if (directed) {
+      result <- encode_values(
+        decoded,
+        dest,
+        keys[take],
+        dictionary,
+        strict,
+        idx,
+        !is.null(decisions)
+      )
+      edit <- rep("", length(sourcevar))
+      if (!is.null(edits[[dest]])) {
+        e <- edits[[dest]]
+        m <- match(decision_key(input_text(sourcevar), keys), e$key)
+        ok <- !is.na(m) & !is.na(sourcevar) & keys != "<NA>"
+        edit[ok] <- e$override[m[ok]]
+        overrides <- edit
+      }
+      if (!is.null(decisions)) {
+        reports[[dest]] <- decision_rows(
+          sourcevar,
+          origin,
+          dest,
+          keys,
+          result,
+          pos,
+          edit,
+          dictionary,
+          idx,
+          setdiff(origin_valid, attr(dictionary, "origin_regex")),
+          strict
+        )
+      }
+      result$value <- result$value[pos]
+      result$ambiguous <- result$ambiguous[pos]
+      result$choices <- input[take]
+      result$positions <- pos
+    }
+    if (length(destination) > 1L && !anyNA(out)) {
+      next
+    }
+    current <- countrycode_convert(
+      sourcevar,
+      origin,
+      dest,
+      warn,
+      nomatch,
+      custom_dict,
+      custom_match,
+      origin_regex,
+      origin_vector,
+      dictionary,
+      result,
+      overrides
+    )
+    out <- if (length(destination) == 1L) {
+      current
+    } else {
+      ifelse(is.na(out), current, out)
+    }
+  }
+  if (!is.null(decisions)) {
+    utils::write.csv(
+      do.call(rbind, reports),
+      decisions,
+      na = "",
+      row.names = FALSE,
+      fileEncoding = "UTF-8"
+    )
   }
   return(out)
 }
@@ -333,10 +448,52 @@ countrycode_convert <- function(
   origin_regex,
   # countrycode-supplied arguments
   origin_vector,
-  dictionary
+  dictionary,
+  result = NULL,
+  overrides = NULL
 ) {
-  # Convert
-  if (origin_regex) {
+  explicit <- rep(FALSE, length(sourcevar))
+  if (!is.null(result)) {
+    destination_vector <- result$value
+    destination_list <- list()
+    if (!is.null(custom_match)) {
+      matchkey <- if (origin_regex) {
+        trimws(as.character(origin_vector))
+      } else {
+        as.character(origin_vector)
+      }
+      j <- match(matchkey, names(custom_match))
+      explicit <- !is.na(j)
+      destination_vector[explicit] <- custom_match[j[explicit]]
+    }
+    if (!is.null(overrides)) {
+      explicit <- nzchar(overrides)
+      overrides[overrides == "<NA>"] <- NA_character_
+      destination_vector[explicit] <- cast_code(
+        overrides[explicit],
+        dictionary[[destination]]
+      )
+    }
+    if (warn && any(result$ambiguous & !explicit)) {
+      for (k in names(result$conflicts)) {
+        if (!any(result$positions == as.integer(k) & !explicit)) {
+          next
+        }
+        value <- result$choices[as.integer(k)]
+        destination_list[[value]] <- c(value, result$conflicts[[k]])
+      }
+      if (!length(destination_list)) {
+        warning(
+          "Some strings were matched more than once, and therefore set to <NA> in the result: ",
+          paste(
+            unique(origin_vector[result$ambiguous & !explicit]),
+            collapse = ", "
+          ),
+          call. = FALSE
+        )
+      }
+    }
+  } else if (origin_regex) {
     # regex codes
     dict <- stats::na.omit(dictionary[, c(origin, destination)])
     sourcefctr <- factor(origin_vector)
@@ -474,7 +631,9 @@ countrycode_convert <- function(
 
   # Warnings
   if (warn) {
-    badmatch <- sort(unique(origin_vector[is.na(destination_vector)]))
+    badmatch <- sort(unique(origin_vector[
+      is.na(destination_vector) & !explicit
+    ]))
     badmatch <- badmatch[!badmatch %in% names(custom_match)] # do not report <NA>'s that were set explicitly by custom_match
     if (length(badmatch) > 0) {
       warning(

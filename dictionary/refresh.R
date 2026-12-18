@@ -19,24 +19,10 @@ world_bank_countries <- function() {
   subset(x, region.value != "Aggregates")
 }
 
-# Polity 4 and 5 use the same rules to resolve overlapping historical states.
+# Keep overlapping Polity observations. The offline builder applies panel exclusions.
 read_polity <- function(url) {
   path <- tempfile(fileext = ".xls")
   on.exit(unlink(path))
   download.file(url, path, quiet = TRUE, mode = "wb")
-  x <- readxl::read_excel(path)
-  # Gran Colombia, Sardinia, Ethiopia, Sudan, North Vietnam, USSR,
-  # Yugoslavia, and West Germany.
-  omit <- c(
-    "GCL 1832",
-    "SAR 1861",
-    "ETI 1993",
-    "SDN 2011",
-    "DRV 1976",
-    "USR 1922",
-    "YGS 1991",
-    "GFR 1945",
-    "GFR 1990"
-  )
-  x[!paste(x$scode, x$year) %in% omit, ]
+  readxl::read_excel(path)
 }

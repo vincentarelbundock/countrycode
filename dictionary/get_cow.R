@@ -17,7 +17,5 @@ out <- data.frame(
   cow.name = x$statenme,
   year = x$year
 )
-# Germany and West Germany overlap in 1990.
-out <- unique(subset(out, year != 1990 | cowc != "GFR"))
 stopifnot(max(out$year) == 2024, !anyDuplicated(out[c("cown", "year")]))
 write_codes(out, "dictionary/data_cow.csv")
