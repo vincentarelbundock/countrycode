@@ -106,6 +106,19 @@ def test_distinct_days():
     assert winner([partial], w, (1 << 91, 1 << 91)) == (None, (0, 0))
 
 
+@pytest.mark.parametrize("destinations", [["iso3c", "p4c"], ["p4c", "iso3c"]])
+def test_only_unresolved_ambiguities_warn(destinations):
+    # Bermuda has an ISO code but no Polity IV code.
+    with pytest.warns(UserWarning, match="matched more than once") as caught:
+        result = countrycode(
+            ["Togo (Bermuda)", "Canada Germany"], "country.name", destinations
+        )
+    assert result == ["TOG", None]
+    assert len(caught) == 1
+    assert "Canada Germany" in str(caught[0].message)
+    assert "Togo (Bermuda)" not in str(caught[0].message)
+
+
 def test_override_before_fallback(tmp_path):
     path = tmp_path / "decisions.csv"
     x = ["USSR", "Russia", "USSR", 'Unknown, "X"', "", None]

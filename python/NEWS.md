@@ -2,6 +2,8 @@
 
 ## Development
 
+* When you request multiple destinations, `countrycode()` now skips
+  ambiguity warnings for inputs that a built-in destination resolves.
 * `countrycode()` now distinguishes the Soviet Union from Russia. Soviet
   names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
   Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate

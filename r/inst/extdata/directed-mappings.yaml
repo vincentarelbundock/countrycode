@@ -30,6 +30,10 @@ static:
   - [U.S.S.R., country.name, iso3c, null, null]
   - [UdSSR, country.name.de, iso3c, RUS, null]
   - [UdSSR, country.name.de, p4c, USR, USR]
+  # Only the German spelling of Russia matches the parent in this origin.
+  - [Russia (USSR), country.name.de, p5c, USR, USR]
+  - [Russia (USSR), country.name.de.regex, country.name, Soviet Union, Soviet Union]
+  - [Russland (USSR), country.name.de, p5c, RUS, null]
   - [Unión Soviética, country.name.es, p4c, USR, USR]
   - [Unión Soviética, country.name.es, iso3c, RUS, null]
   - [Union soviétique, country.name.fr, iso3c, null, null]
