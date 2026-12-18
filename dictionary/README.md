@@ -105,3 +105,17 @@ user decision files and published datasets.
    to inspect rules, and `decisions.csv` to compare the baseline and modes.
    These audit files are separate from user overrides. Run both test suites
    before committing the private indexes together.
+
+For Gleditsch–Ward, an `interval` selector in `source_assignments.csv`
+partitions one original label's coverage. Include every segment from the
+first source day through the last. The builder rejects gaps and overlaps.
+The GDR cutoff supplies a day boundary for Germany. The Polity series for
+the Soviet Union and Vietnam supplies years only. Exact days inside an
+uncertain transition remain unresolved. An alias with scope `dated` takes
+precedence over broader names only in dated lookups.
+
+Run `Rscript scripts/test-mappings.R` to exercise the compiler in an isolated
+copy. In the decisions report, `source_start` and `source_end` preserve the
+original bounds. The narrower start and end columns separate changes in
+coverage, policy or reverse decoding. A shared output supplements direct
+evidence during the target's coverage. Only a missing rule can block it.

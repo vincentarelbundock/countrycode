@@ -98,7 +98,72 @@ verify_indexes(
   cs,
   "ioc"
 )
-append_rule("codes", "USA,iso3c,OLD,TRUE,FALSE,iso,Conflicting alias,add,,,,")
+# Audit the same dated conversions a user would obtain. Fixtures for a
+# direct assignment with partial target coverage and a legacy-only policy.
+codes <- mapping("codes")
+codes$scope <- "static"
+codes$start <- ""
+codes$end <- ""
+write_codes(codes, "dictionary/mappings/codes.csv")
+append_rule(
+  "codes",
+  "CAN,ioc,TST,FALSE,TRUE,ioc,Direct,add,,,,,period,1980-01-01,1982-12-31"
+)
+append_rule(
+  "codes",
+  "USA,ioc,TST,TRUE,TRUE,ioc,Target,add,,,,,period,1981-01-01,1984-12-31"
+)
+policy$scope <- "static"
+policy$start <- ""
+policy$end <- ""
+write_codes(policy, "dictionary/mappings/decisions.csv")
+append_rule(
+  "decisions",
+  "CAN,ioc,share,USA,Shared target,#394,period,1980-01-01,1984-12-31"
+)
+append_rule(
+  "decisions",
+  "MEX,ioc,reconcile,USA,Legacy target,#394,period,1981-01-01,1984-12-31"
+)
+compile_mappings(cs, raw, stage)
+audit <- read.csv(
+  file.path(stage, "decisions.csv"),
+  colClasses = "character",
+  na.strings = NULL
+)
+shared <- audit[audit$kind == "policy" & audit$ccid == "CAN", ]
+borrow <- audit[audit$kind == "policy" & audit$ccid == "MEX", ]
+soviet <- audit[
+  audit$destination == "cowc" & audit$kind == "annual" & audit$ccid == "SUHH",
+]
+stopifnot(
+  nrow(soviet) > 0,
+  all(soviet$reverse == "SUHH"),
+  all(soviet$lossy == "FALSE"),
+  nrow(shared) >= 2,
+  all(shared$legacy == "TST"),
+  all(shared$strict == "TST"),
+  shared$start[1] == "1980-01-01",
+  shared$end[1] == "1980-12-31",
+  shared$reverse[1] == "",
+  all(shared$reverse[-1] == "USA"),
+  nrow(borrow) > 0,
+  all(borrow$legacy == "TST"),
+  all(borrow$strict == ""),
+  all(borrow$reverse == "USA"),
+  all(borrow$lossy == "TRUE")
+)
+# Same code, but entirely disjoint evidence inside one policy window.
+overlap <- mapping("codes")
+overlap$end[overlap$reason == "Direct"] <- "1980-12-31"
+write_codes(overlap, "dictionary/mappings/codes.csv")
+stopifnot(failed(compile_mappings(cs, raw, stage)))
+write_codes(codes, "dictionary/mappings/codes.csv")
+write_codes(policy, "dictionary/mappings/decisions.csv")
+append_rule(
+  "codes",
+  "USA,iso3c,OLD,TRUE,FALSE,iso,Conflicting alias,add,,,,,static,,"
+)
 stopifnot(failed(compile_mappings(cs, raw, stage)))
 setwd(root)
 message("Directed build checks passed")

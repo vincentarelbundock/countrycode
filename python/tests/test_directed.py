@@ -190,3 +190,78 @@ def test_lossy_at_same_precision(tmp_path):
         assert record["lossy"] == lossy
     countrycode(["NA", "CA", None], "iso2c", "iso3c", warn=False, decisions=path)
     assert countrycode("NA", "iso2c", "iso3c", custom_match=path) == "NAM"
+
+
+def test_historical_names_and_reverse_diagnostics(tmp_path):
+    report = tmp_path / "names.csv"
+    source = ["GCL", "GFR", "DRV", "RUS", "GFR", "DRV"]
+    years = [1825, 1960, 1960, 1980, 2000, 2000]
+    for mode in ("strict", "legacy"):
+        names = countrycode(
+            source, "gwc", "country.name", mode=mode, date=years, decisions=report
+        )
+        assert names == [
+            "Gran Colombia",
+            "West Germany",
+            "North Vietnam",
+            "Soviet Union",
+            "Germany",
+            "Vietnam",
+        ]
+        with report.open(encoding="utf8") as stream:
+            assert [row["lossy"] for row in csv.DictReader(stream)] == ["FALSE"] * len(
+                source
+            )
+        assert (
+            countrycode(names, "country.name", "gwc", mode=mode, date=years) == source
+        )
+    assert countrycode(
+        ["GFR", "GFR"],
+        "gwc",
+        "country.name",
+        date=[date(1990, 10, 2), date(1990, 10, 3)],
+    ) == ["West Germany", "Germany"]
+    assert (
+        countrycode("RUS", "gwc", "country.name", date=date(1991, 6, 1), warn=False)
+        is None
+    )
+    assert countrycode("WRT", "gwc", "cowc", date=date(1871, 1, 18), warn=False) is None
+
+
+def test_numeric_source_edits(tmp_path):
+    path = tmp_path / "numeric.csv"
+    x = [-1, 2.5, 2.5, 365]
+    expected = countrycode(x, "cown", "iso3c", decisions=path, warn=False)
+    assert countrycode(x, "cown", "iso3c", custom_match=path, warn=False) == expected
+    data = path.read_text().splitlines()
+    data[1] += "CAN"
+    data[2] += "USA"
+    path.write_text("\n".join(data))
+    assert countrycode(x, "cown", "iso3c", custom_match=path) == [
+        "CAN",
+        "USA",
+        "USA",
+        "RUS",
+    ]
+    with pytest.raises(ValueError, match="text inputs"):
+        countrycode(["100", 100], "genc3n", "iso3c", decisions=path)
+    assert path.read_text() == "\n".join(data)
+    countrycode("100", "genc3n", "iso3c", decisions=path)
+    with pytest.raises(ValueError, match="text inputs"):
+        countrycode(100, "genc3n", "iso3c", custom_match=path)
+
+
+def test_sharing_keeps_direct_evidence_in_target_gaps():
+    from countrycode import codelist
+    from countrycode._directed import Index
+
+    index = Index(codelist)
+    w = window(1980)
+    index.encoders["ioc", 0] = [Interval("TST", "annual", 1980, None, None, 1980)]
+    index.encoders["ioc", 1] = [Interval("TST", "annual", 1981, None, None, 1982)]
+    index.policies["ioc", 0] = [
+        (Interval(1, "timeless", None, None, None, None), "share", "test")
+    ]
+    for mode in ("strict", "legacy"):
+        r = index.timed(0, "ioc", mode, w, (w.days, w.days))
+        assert (r.value, r.method) == ("TST", "direct")

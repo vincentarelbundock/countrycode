@@ -5,3 +5,13 @@ cow,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
 vdem,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
 cow,label,Hesse Electoral,51,XHEL,XHKA,GW v7 identifies CoW 273 as Hesse-Kassel (Electoral) in the overlapping years,1816,1866
 cow,label,Hesse Grand Ducal,52,XHGD,XHDA,GW v7 identifies CoW 275 as Hesse-Darmstadt (Ducal) in the overlapping years,1816,1867
+gw,interval,Russia (Soviet Union),1,RUS,RUS,Before Polity USSR series,1816-01-01,1922
+gw,interval,Russia (Soviet Union),1,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+gw,interval,Russia (Soviet Union),1,RUS,RUS,After Polity USSR series,1992,2020-12-31
+gw,interval,German Federal Republic,1,DEU,XGFR,GW GDR membership through 1990-10-02,1949-09-21,1990-10-02
+gw,interval,German Federal Republic,1,DEU,DEU,Unified Germany after GW GDR membership,1990-10-03,2020-12-31
+gw,interval,"Vietnam, Democratic Republic of",1,,VDVN,Polity DRV series through 1975,1954-05-01,1975
+gw,interval,"Vietnam, Democratic Republic of",1,,VNM,Polity VIE series from 1976,1976,2020-12-31
+gw,interval,Württemberg,1,,XWUE,GW 271 WRT and CoW 271 WRT match Polity Wuerttemburg across their common coverage,1816-01-01,1871-01-17
+cow,label,Vietnam,22,VNM,VDVN,CoW 816 DRV matches Polity Vietnam North before reunification,1954,1975
+vdem,label,Würtemberg,83,XWUR,XWUE,Württemberg alias consistent with GW and CoW 271 WRT,1789,1871

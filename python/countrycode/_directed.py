@@ -251,7 +251,8 @@ class Index:
         patterns = [
             (re.compile(p, re.IGNORECASE), row, None)
             for row, p in enumerate(self.table[field])
-            if p and row not in replacements
+            if p
+            and not any(span.kind != "dated" for _, span in replacements.get(row, ()))
         ]
         for row, entries in replacements.items():
             for pattern, span in entries:
@@ -295,32 +296,44 @@ class Index:
             spans = self.decoders.get(key, ())
         else:
             spans = []
+            specific = []
             text = str(value).strip()
             for pattern, row, span in patterns:
                 if pattern.search(text):
-                    if span is None or span.kind != "period":
+                    if span is not None and span.kind == "dated":
+                        if w:
+                            specific.append(span)
+                    elif span is None or span.kind != "period":
                         spans.append(Interval(row, "timeless", None, None, None, None))
                     elif w:
                         spans.append(span)
+            if specific:
+                spans = specific
             if not w:
                 rows = list(dict.fromkeys(s.key for s in spans))
                 if mode == "legacy" and len(rows) > 1:
                     rows = [r for r in rows if self.parents.get(r) not in rows]
                 return rows, None
         full = w.days, w.days
-        limits = {}
-        for span in spans:
-            if span.key in self.bounds:
-                lo = hi = 0
-                for bound in self.bounds[span.key]:
-                    minimum, maximum = bound.coverage(w)
-                    lo |= minimum
-                    hi |= maximum
-                limits[span.key] = (lo, hi)
+        limits = {
+            span.key: self.entity_days(span.key, w)
+            for span in spans
+            if span.key in self.bounds
+        }
         row, days = winner(spans, w, full, limits)
         if days is None:
             return None, None
         return ([] if row is None else [row]), days
+
+    def entity_days(self, row, w):
+        if row not in self.bounds:
+            return w.days, w.days
+        lo = hi = 0
+        for bound in self.bounds[row]:
+            minimum, maximum = bound.coverage(w)
+            lo |= minimum
+            hi |= maximum
+        return lo, hi
 
     def timed(self, row, dest, mode, w, days):
         if dest == "country.name.en":
@@ -336,13 +349,19 @@ class Index:
             lo, hi = policy.coverage(w)
             if not hi & days[1]:
                 continue
-            # Leave direct evidence outside this rule's scope intact.
-            available = available[0] & ~hi, available[1] & ~lo
+            # Only an explicit block can remove direct evidence.
             if action == "missing":
+                available = available[0] & ~hi, available[1] & ~lo
                 blocked = why
                 continue
-            allowed = days[0] & lo, days[1] & hi
+            certain, possible = self.entity_days(policy.key, w)
+            allowed = days[0] & lo & certain, days[1] & hi & possible
+            if not allowed[1]:
+                continue
             for span in self.encoders.get((dest, policy.key), ()):
+                coverage = span.coverage(w)
+                if coverage is not None and not coverage[1] & allowed[1]:
+                    continue
                 evidence.append((span, allowed))
                 methods[span.key] = action, why
         if blocked and not available[1] and not evidence:
@@ -362,7 +381,9 @@ class Index:
         if r.method == "reconcile":
             return "TRUE"
         if dest == "country.name.en":
-            return "FALSE"
+            field = "country.name.en.regex"
+            rows, _ = self.candidates(r.value, field, self.regex(field), {}, w, mode)
+            return "FALSE" if rows == [r.row] else "TRUE"
         if (
             dest not in origins
             or dest.endswith(".regex")
@@ -424,6 +445,14 @@ class Index:
         result = [None] * len(source)
         all_ambiguous = {}
         unknown = (object(), None)
+        # The interoperable CSV format has no type column. Never silently
+        # collapse a character code and a numeric value with the same text.
+        if (
+            (csv_path is not None or decisions is not None)
+            and not numeric(dictionary[origin])
+            and any(not missing(v) and not isinstance(v, str) for v in source)
+        ):
+            raise ValueError("Decision CSVs require text inputs for character origins")
         periods = dates(date, len(source))
         patterns = self.regex(origin) if use_regex else None
         if not use_regex:
@@ -529,8 +558,14 @@ def date_key(w, dated):
 def input_key(value, column):
     if value is None:
         return ""
-    if numeric(column) and isinstance(value, float) and value.is_integer():
-        return str(int(value))
+    if numeric(column):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("Invalid numeric input")
+        if isinstance(value, float):
+            if math.isinf(value):
+                return "Inf" if value > 0 else "-Inf"
+            if value.is_integer():
+                return str(int(value))
     return str(value)
 
 
@@ -561,7 +596,15 @@ def read_overrides(path, origin, destinations, table, precision):
                 raise ValueError("Invalid decision date")
             value = record["input"]
             if numeric(table[origin]):
-                value = str(typed(value, table[origin]))
+                if not re.fullmatch(
+                    r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?|-?Inf",
+                    value,
+                ):
+                    raise ValueError("Invalid numeric input")
+                number = (
+                    int(value) if re.fullmatch(r"[+-]?[0-9]+", value) else float(value)
+                )
+                value = input_key(number, table[origin])
             key = dest, day, value
             if key in result:
                 raise ValueError("Duplicate decision CSV key")

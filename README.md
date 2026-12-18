@@ -173,6 +173,10 @@ to accept the result, enter a replacement code, or enter `<NA>` to clear
 that destination and allow fallback. Reuse the file in R or Python with
 `custom_match="matches.csv"` and the same schemes and date precision.
 Keep identifiers as text when editing. Use a different path for a new export.
+Negative and fractional source numbers can be corrected in the file.
+Numeric replacement codes must be nonnegative integers. In Python, use
+strings for character origins when reading or writing decisions. A CSV
+cannot distinguish a code like `"100"` from the integer `100` in that column.
 These options require the default built-in matcher.
 
 ## Dictionary updates

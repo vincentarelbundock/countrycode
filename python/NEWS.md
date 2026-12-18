@@ -8,7 +8,12 @@
   historical assignments using available years or days.
 * Dated conversions link CoW Hesse Electoral to Gleditsch–Ward
   Hesse-Kassel and Hesse Grand Ducal to Hesse-Darmstadt during shared
-  coverage. Each source retains its own cutoff.
+  coverage. CoW and Gleditsch–Ward also agree on Württemberg.
+  Each source retains its own cutoff.
+* Dated Gleditsch–Ward conversions distinguish the Soviet Union, West
+  Germany and North Vietnam from their successors. Decision files check
+  English names by converting them back at the same date. Unmatched signed
+  and fractional numbers can be corrected in a decision file.
 * Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
   `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
   and pass an edited CSV to `custom_match` to override individual results.

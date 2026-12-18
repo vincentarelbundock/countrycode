@@ -241,3 +241,107 @@ test_that("decision files track the reverse lookup at the same precision", {
   countrycode(c("NA", "CA", NA), "iso2c", "iso3c", decisions = path)
   expect_equal(countrycode("NA", "iso2c", "iso3c", custom_match = path), "NAM")
 })
+
+test_that("historical names identify their original dated entity", {
+  path <- tempfile()
+  codes <- c("GCL", "GFR", "DRV", "RUS", "GFR", "DRV")
+  years <- c(1825, 1960, 1960, 1980, 2000, 2000)
+  for (mode in c("strict", "legacy")) {
+    names <- countrycode(
+      codes,
+      "gwc",
+      "country.name",
+      date = years,
+      mode = mode,
+      decisions = path
+    )
+    expect_identical(
+      names,
+      c(
+        "Gran Colombia",
+        "West Germany",
+        "North Vietnam",
+        "Soviet Union",
+        "Germany",
+        "Vietnam"
+      )
+    )
+    expect_identical(read.csv(path)$lossy, rep(FALSE, length(codes)))
+    expect_identical(
+      countrycode(names, "country.name", "gwc", date = years, mode = mode),
+      codes
+    )
+  }
+  expect_equal(
+    countrycode(
+      c("GFR", "GFR"),
+      "gwc",
+      "country.name",
+      date = as.Date(c("1990-10-02", "1990-10-03"))
+    ),
+    c("West Germany", "Germany")
+  )
+  expect_true(is.na(countrycode(
+    "RUS",
+    "gwc",
+    "country.name",
+    date = as.Date("1991-06-01"),
+    warn = FALSE
+  )))
+  expect_true(is.na(countrycode(
+    "WRT",
+    "gwc",
+    "cowc",
+    date = as.Date("1871-01-18"),
+    warn = FALSE
+  )))
+})
+
+test_that("numeric inputs can be corrected even when invalid as output codes", {
+  path <- tempfile()
+  x <- c(-1, 2.5, 2.5, 365)
+  out <- countrycode(x, "cown", "iso3c", decisions = path, warn = FALSE)
+  expect_equal(
+    countrycode(x, "cown", "iso3c", custom_match = path, warn = FALSE),
+    out
+  )
+  data <- read.csv(path, colClasses = "character", na.strings = NULL)
+  data$override[1:2] <- c("CAN", "USA")
+  write.csv(data, path, row.names = FALSE)
+  expect_equal(
+    countrycode(x, "cown", "iso3c", custom_match = path),
+    c("CAN", "USA", "USA", "RUS")
+  )
+})
+
+test_that("sharing keeps direct evidence in target gaps", {
+  idx <- mapping_index(codelist)
+  idx$times$ioc <- data.frame(
+    id = 1:2,
+    kind = "annual",
+    method = "encode",
+    code = "TST",
+    first = c(1980, 1981),
+    last = c(1980, 1982),
+    stringsAsFactors = FALSE
+  )
+  idx$policy$ioc <- data.frame(
+    id = 1L,
+    method = "share",
+    code = "2",
+    first = NA_integer_,
+    reason = "test",
+    stringsAsFactors = FALSE
+  )
+  days <- window_days("1980")
+  decoded <- list(
+    row = 1L,
+    ambiguous = FALSE,
+    eligible = list(list(days, days))
+  )
+  for (strict in c(FALSE, TRUE)) {
+    result <- encode_values(decoded, "ioc", "1980", codelist, strict, idx, TRUE)
+    expect_identical(result$value, "TST")
+    expect_identical(result$method, "direct")
+  }
+})

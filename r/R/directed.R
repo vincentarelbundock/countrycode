@@ -159,7 +159,10 @@ regex_hits <- function(values, field, table, idx) {
   patterns <- table[[field]]
   rules <- idx$patterns[[field]]
   if (!is.null(rules)) {
-    patterns[intersect(rules$id, seq_along(patterns))] <- NA_character_
+    patterns[intersect(
+      rules$id[rules$method != "dated"],
+      seq_along(patterns)
+    )] <- NA_character_
   }
   ids <- c(seq_along(patterns), rules$id)
   patterns <- c(patterns, rules$code)
@@ -191,6 +194,23 @@ static_rows <- function(values, field, table, idx) {
   )]
 }
 
+entity_days <- function(id, days, idx) {
+  if (!id %in% idx$bounds$id) {
+    return(list(days, days))
+  }
+  bound <- idx$bounds[idx$bounds$id == id, ]
+  covered <- function(left, right) {
+    Reduce(
+      union,
+      Map(function(a, b) days[days >= a & days <= b], left, right)
+    )
+  }
+  list(
+    covered(bound$late, bound$early),
+    covered(bound$first, bound$last)
+  )
+}
+
 # Decode once, before destination fallback. The only destination-dependent
 # filtering left is the documented legacy rule for overlapping regexes.
 decode_inputs <- function(values, keys, field, table, strict, idx) {
@@ -209,7 +229,8 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
   }
   if (!dated && regex) {
     rules <- idx$patterns[[field]]
-    keep <- is.na(h$rule) | h$rule %in% which(rules$method != "period")
+    keep <- is.na(h$rule) |
+      h$rule %in% which(!rules$method %in% c("period", "dated"))
     row[h$position[keep]] <- h$id[keep]
     for (i in which(lengths(hits) > 1L)) {
       pos <- as.integer(names(hits)[i])
@@ -219,6 +240,9 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
         candidates <- candidates[
           !idx$parent[as.character(candidates)] %in% candidates
         ]
+      }
+      if (!length(candidates)) {
+        next
       }
       if (length(candidates) == 1L) {
         row[pos] <- candidates
@@ -246,6 +270,12 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
           next
         }
         rules <- idx$patterns[[field]]
+        # A reviewed historical spelling takes precedence over a broader
+        # modern pattern only for dated calls.
+        specific <- h$rule[j] %in% which(rules$method == "dated")
+        if (any(specific)) {
+          j <- j[specific]
+        }
         candidates <- data.frame(
           id = h$id[j],
           kind = "pattern",
@@ -271,17 +301,7 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
       }
       limits <- list()
       for (id in intersect(candidates$id, idx$bounds$id)) {
-        bound <- idx$bounds[idx$bounds$id == id, ]
-        covered <- function(left, right) {
-          Reduce(
-            union,
-            Map(function(a, b) days[days >= a & days <= b], left, right)
-          )
-        }
-        limits[[as.character(id)]] <- list(
-          covered(bound$late, bound$early),
-          covered(bound$first, bound$last)
-        )
+        limits[[as.character(id)]] <- entity_days(id, days, idx)
       }
       candidates$value <- candidates$id
       best <- day_winner(candidates, keys[i], days, limits = limits)
@@ -384,20 +404,31 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
           if (!length(hi)) {
             next
           }
-          available <- list(
-            setdiff(available[[1]], hi),
-            setdiff(available[[2]], lo)
-          )
           if (a$method == "missing") {
+            available <- list(
+              setdiff(available[[1]], hi),
+              setdiff(available[[2]], lo)
+            )
             if (!length(available[[2]]) && !length(limits)) {
               method[i] <- "blocked"
               reason[i] <- a$reason
             }
             next
           }
+          # Share adds evidence and cannot erase a direct assignment.
+          target <- groups[[a$code]]
+          if (!length(target)) {
+            next
+          }
+          target_days <- entity_days(as.integer(a$code), days, idx)
+          lo <- intersect(lo, target_days[[1]])
+          hi <- intersect(hi, target_days[[2]])
+          if (!length(hi)) {
+            next
+          }
           old <- limits[[a$code]]
           limits[[a$code]] <- list(union(old[[1]], lo), union(old[[2]], hi))
-          rows <- union(rows, groups[[a$code]])
+          rows <- union(rows, target)
         }
       }
       if (!length(rows)) {
@@ -407,8 +438,21 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
       spans$value <- spans$code
       best <- day_winner(spans, keys[i], days, available, limits)
       if (report && length(best$value) && length(limits)) {
-        target <- spans$id[match(best$value, spans$code)]
-        rule <- which(policies$id == id & policies$code == as.character(target))
+        target <- unique(spans$id[spans$code == best$value & spans$id != id])
+        target <- target[vapply(
+          target,
+          function(t) {
+            evidence <- spans[spans$id == t & spans$code == best$value, ]
+            length(
+              day_winner(evidence, keys[i], days, available, limits)$value
+            ) >
+              0L
+          },
+          logical(1)
+        )]
+        rule <- which(
+          policies$id == id & policies$code %in% as.character(target)
+        )
         if (length(rule)) {
           method[i] <- policies$method[rule[1]]
           reason[i] <- policies$reason[rule[1]]

@@ -371,7 +371,7 @@ countrycode <- function(
       edit <- rep("", length(sourcevar))
       if (!is.null(edits[[dest]])) {
         e <- edits[[dest]]
-        m <- match(decision_key(as.character(sourcevar), keys), e$key)
+        m <- match(decision_key(input_text(sourcevar), keys), e$key)
         ok <- !is.na(m) & !is.na(sourcevar) & keys != "<NA>"
         edit[ok] <- e$override[m[ok]]
         overrides <- edit

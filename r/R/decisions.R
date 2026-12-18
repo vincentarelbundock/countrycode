@@ -11,6 +11,18 @@ decision_columns <- c(
   "override"
 )
 
+# Preserve the original spelling of text inputs. Numeric sources can include
+# unmatched survey values, even though replacement codes are unsigned integers.
+input_text <- function(x) {
+  text <- as.character(x)
+  if (is.numeric(x)) {
+    precise <- !is.na(x) & as.numeric(text) != x
+    text[precise] <- sprintf("%.17g", x[precise])
+    text[!is.na(x) & x == 0] <- "0"
+  }
+  text
+}
+
 decision_key <- function(input, date) paste0(date, ":", input)
 
 read_edits <- function(path, origin, destinations, keys, table) {
@@ -46,7 +58,15 @@ read_edits <- function(path, origin, destinations, keys, table) {
     if (!all(grepl("^(0|[1-9][0-9]*)$", x))) stop("Invalid numeric code")
   }
   if (is.numeric(table[[origin]])) {
-    numeric_code(data$input)
+    if (
+      !all(grepl(
+        "^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$|^-?Inf$",
+        data$input
+      ))
+    ) {
+      stop("Invalid numeric input")
+    }
+    data$input <- input_text(as.numeric(data$input))
   }
   if (anyDuplicated(data[c("destination", "date", "input")])) {
     stop("Duplicate decision CSV key")
@@ -77,7 +97,7 @@ decision_rows <- function(
   missing <- is.na(source) | keys == "<NA>"
   i <- which(
     !duplicated(data.frame(
-      input = as.character(source),
+      input = input_text(source),
       date = keys,
       missing,
       stringsAsFactors = FALSE
@@ -94,12 +114,17 @@ decision_rows <- function(
   loss <- rep(NA, length(i))
   ok <- !is.na(out)
   if (field == "country.name.en") {
-    loss[ok] <- FALSE
+    field_back <- "country.name.en.regex"
   } else if (field %in% exact && !grepl("^country[.]", field)) {
+    field_back <- field
+  } else {
+    field_back <- NULL
+  }
+  if (!is.null(field_back) && any(ok)) {
     reverse <- decode_inputs(
-      normalize_codes(out[ok], field),
+      normalize_codes(out[ok], field_back),
       keys[i][ok],
-      field,
+      field_back,
       table,
       strict,
       idx
@@ -111,7 +136,7 @@ decision_rows <- function(
     origin = rep(origin, length(i)),
     destination = rep(field, length(i)),
     date = keys[i],
-    input = as.character(source[i]),
+    input = input_text(source[i]),
     entity = static_column(table, "country.name.en", idx, TRUE)[rows],
     output = as.character(out),
     method,

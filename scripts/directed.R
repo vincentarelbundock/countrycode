@@ -243,13 +243,13 @@ compile_mappings <- function(cs, raw, stage) {
   emit("encode", extra, "country.name.en", reg$label[extra], "direct")
   parent <- which(reg$legacy_ccid != "")
   emit("parent", parent, "", idx(reg$legacy_ccid[parent]))
-  scope <- function(d) {
+  scope <- function(d, allowed = c("static", "period", "timeless")) {
     for (k in c("scope", "start", "end")) {
       if (!k %in% names(d)) d[[k]] <- rep("", nrow(d))
     }
     d$scope[d$scope == ""] <- "static"
     stopifnot(
-      all(d$scope %in% c("static", "period", "timeless")),
+      all(d$scope %in% allowed),
       all((d$scope == "period") == nzchar(d$start)),
       all(nzchar(d$start) == nzchar(d$end))
     )
@@ -261,6 +261,8 @@ compile_mappings <- function(cs, raw, stage) {
   # Original snapshots only. Never use the extended public panel as evidence.
   observed <- list()
   audit <- list()
+  gw_rules <- assignments[assignments$source == "gw", ]
+  assignments <- assignments[assignments$source != "gw", ]
   panel <- names(raw)[vapply(raw, function(x) "year" %in% names(x), logical(1))]
   stopifnot(
     all(assignments$source %in% panel),
@@ -316,20 +318,18 @@ compile_mappings <- function(cs, raw, stage) {
       x$id[hit] <- idx(a$ccid)
       matched[hit] <- TRUE
     }
+    if (s == "gw") {
+      next
+    }
     audit[[s]] <- data.frame(
       source = s,
       key = x$country,
       year = x$year,
       id = x$id
     )
-    # GW's annual public snapshot is derived from its original intervals.
-    if (s != "gw" && length(fields)) observed[[s]] <- annual_runs(x, fields)
+    if (length(fields)) observed[[s]] <- annual_runs(x, fields)
   }
-  evidence <- do.call(rbind, audit)
-  write_codes(
-    data.frame(evidence[1:3], ccid = reg$ccid[evidence$id]),
-    file.path(stage, "sources.csv")
-  )
+
   annual <- do.call(rbind, observed)
   emit(
     "annual",
@@ -342,7 +342,52 @@ compile_mappings <- function(cs, raw, stage) {
     annual$end
   )
   gw <- read_codes("dictionary/gw-intervals.csv")
-  gid <- source_id("gw", gw$countryname)
+  gw$id <- source_id("gw", gw$countryname)
+  # Partition the original intervals. Never reconstruct dates from the
+  # filtered annual panel, which omits some states and loses precision.
+  stopifnot(
+    all(gw_rules$selector == "interval"),
+    all(gw_rules$expected_count == "1")
+  )
+  for (label in unique(gw_rules$key)) {
+    j <- which(gw$countryname == label)
+    stopifnot(length(j) == 1)
+    parts <- gw_rules[gw_rules$key == label, ]
+    parts <- parts[order(parts$start), ]
+    if (any(nzchar(parts$public_ccid))) {
+      public_id <- if (gw$id[j] > n) {
+        reg$legacy_ccid[gw$id[j]]
+      } else {
+        reg$ccid[gw$id[j]]
+      }
+      stopifnot(all(parts$public_ccid == public_id))
+    }
+    first <- bounds(parts$start)$lo
+    last <- bounds(parts$end)$hi
+    stopifnot(
+      parts$start[1] == gw$start[j],
+      parts$end[nrow(parts)] == gw$end[j],
+      all(first <= last),
+      all(first[-1] == last[-length(last)] + 1L)
+    )
+    split_rows <- gw[rep(j, nrow(parts)), ]
+    split_rows$id <- idx(parts$ccid)
+    split_rows$start <- parts$start
+    split_rows$end <- parts$end
+    gw <- rbind(gw[-j, ], split_rows)
+  }
+  gid <- gw$id
+  audit$gw <- data.frame(
+    source = "gw",
+    key = gw$countryname,
+    year = paste(gw$start, gw$end, sep = "/"),
+    id = gid
+  )
+  evidence <- do.call(rbind, audit)
+  write_codes(
+    data.frame(evidence[1:3], ccid = reg$ccid[evidence$id]),
+    file.path(stage, "sources.csv")
+  )
   for (scheme in c("gwc", "gwn")) {
     value <- if (scheme == "gwc") gw$stateid else gw$statenumber
     emit("period", gid, scheme, value, "direct", "", gw$start, gw$end)
@@ -358,7 +403,7 @@ compile_mappings <- function(cs, raw, stage) {
     )
   }
   # Directional aliases replace patterns only in the runtime matcher.
-  patterns <- scope(patterns)
+  patterns <- scope(patterns, c("static", "period", "timeless", "dated"))
   stopifnot(all(patterns$origin %in% regex))
   for (pattern in patterns$pattern) {
     grepl(pattern, "", perl = TRUE)
@@ -483,18 +528,18 @@ compile_mappings <- function(cs, raw, stage) {
   # Check policies against independent source assignments at the same time.
   active <- function(id, scheme, rule) {
     z <- timed[timed$id == id & timed$scheme == scheme, ]
-    if (rule$scope == "timeless") {
-      return(z)
-    }
-    start <- bounds(rule$start)$lo
-    end <- bounds(rule$end)$hi
+    z$lo <- rep(-Inf, nrow(z))
+    z$hi <- rep(Inf, nrow(z))
     dated <- nzchar(z$start)
-    keep <- !dated
     if (any(dated)) {
-      keep[dated] <- bounds(z$start[dated])$lo <= end &
-        bounds(z$end[dated])$hi >= start
+      z$lo[dated] <- bounds(z$start[dated])$lo
+      z$hi[dated] <- bounds(z$end[dated])$hi
     }
-    z[keep, ]
+    if (rule$scope == "period") {
+      z$lo <- pmax(z$lo, bounds(rule$start)$lo)
+      z$hi <- pmin(z$hi, bounds(rule$end)$hi)
+    }
+    z[z$lo <= z$hi, ]
   }
   get_cell <- function(j, k) {
     patch <- direct$code[direct$id == j & direct$scheme == k]
@@ -518,11 +563,15 @@ compile_mappings <- function(cs, raw, stage) {
         if (!nrow(target)) {
           stop("Missing dated target for ", k)
         }
-        if (
-          nrow(source) &&
-            (a$action == "reconcile" || !all(source$code %in% target$code))
-        ) {
-          stop("Conflicting dated policy for ", k)
+        for (h in seq_len(nrow(source))) {
+          overlap <- target$lo <= source$hi[h] & target$hi >= source$lo[h]
+          if (
+            a$action == "reconcile" ||
+              !any(overlap) ||
+              any(target$code[overlap] != source$code[h])
+          ) {
+            stop("Conflicting dated policy for ", k)
+          }
         }
       }
       emit("policy", j, k, t[i], a$action, a$reason, a$start, a$end)
@@ -557,9 +606,75 @@ compile_mappings <- function(cs, raw, stage) {
   }
   records <- do.call(rbind, records$rows)
   verify_indexes(records, cs, exact)
+  publish_index(records, cs, stage)
   write_reports(records, reg, cs, exact, stage)
   write_codes(mapping("exclusions"), file.path(stage, "exclusions.csv"))
-  publish_index(records, cs, stage)
+}
+
+# Split only where an assignment, decoder or policy affecting the row can
+# change. Keep the original precision in exceptions.csv and in the report.
+audit_ranges <- function(d, x) {
+  timed <- x[
+    x$kind %in%
+      c("annual", "period", "policy", "ambiguous", "bounds") &
+      nzchar(x$start),
+  ]
+  a <- bounds(timed$start)
+  b <- bounds(timed$end)
+  changes <- cbind(a$lo, a$hi, b$lo + 1L, b$hi + 1L)
+  annual <- timed$kind == "annual"
+  changes[annual, 2] <- changes[annual, 1]
+  changes[annual, 3] <- changes[annual, 4]
+  day_text <- function(x) format(as.Date(x, origin = "1970-01-01"), "%Y-%m-%d")
+  year <- function(x) as.integer(substr(x, 1, 4))
+  years <- cbind(year(timed$start), year(timed$end) + 1L)
+  years <- cbind(years, years[, 1] + !annual, years[, 2] - !annual)
+  d$source_start <- d$start
+  d$source_end <- d$end
+  rows <- which(d$kind != "encode")
+  # A timeless policy can span multiple target assignments.
+  d$start[rows[!nzchar(d$start[rows])]] <- "0001"
+  d$end[rows[!nzchar(d$end[rows])]] <- "9999"
+  use_year <- nchar(d$start) == 4 & nchar(d$end) == 4
+  lo <- hi <- integer(nrow(d))
+  lo[rows] <- bounds(d$start[rows])$lo
+  hi[rows] <- bounds(d$end[rows])$hi
+  lo[use_year] <- year(d$start[use_year])
+  hi[use_year] <- year(d$end[use_year])
+  cuts <- vector("list", nrow(d))
+  by_scheme <- split(seq_len(nrow(timed)), timed$scheme)
+  for (i in rows) {
+    group <- by_scheme[[d$scheme[i]]]
+    ids <- d$id[i]
+    if (d$kind[i] == "policy") {
+      ids <- c(ids, as.integer(d$code[i]))
+    }
+    linked <- group[timed$id[group] %in% ids & timed$kind[group] == "policy"]
+    ids <- c(ids, as.integer(timed$code[linked]))
+    values <- timed$code[group[
+      timed$id[group] %in% ids & timed$kind[group] != "policy"
+    ]]
+    related <- group[timed$id[group] %in% ids | timed$code[group] %in% values]
+    related <- c(related, which(timed$kind == "bounds" & timed$id %in% ids))
+    points <- if (use_year[i]) {
+      years[related, , drop = FALSE]
+    } else {
+      changes[related, , drop = FALSE]
+    }
+    cuts[[i]] <- sort(unique(points[points > lo[i] & points <= hi[i]]))
+  }
+  split <- which(lengths(cuts) > 0)
+  if (!length(split)) {
+    return(d)
+  }
+  parts <- lapply(split, function(i) {
+    z <- d[rep(i, length(cuts[[i]]) + 1L), ]
+    fmt <- if (use_year[i]) function(x) sprintf("%04d", x) else day_text
+    z$start <- fmt(c(lo[i], cuts[[i]]))
+    z$end <- fmt(c(cuts[[i]] - 1L, hi[i]))
+    z
+  })
+  rbind(d[-split, ], do.call(rbind, parts))
 }
 
 write_reports <- function(records, reg, cs, exact, stage) {
@@ -569,39 +684,85 @@ write_reports <- function(records, reg, cs, exact, stage) {
   link <- x$kind %in% c("parent", "policy")
   x$code[link] <- reg$ccid[as.integer(x$code[link])]
   write_codes(x[names(x) != "id"], file.path(stage, "exceptions.csv"))
-  d <- x[
-    x$kind %in%
+  # Run the staged matcher itself so diagnostics use the same evidence as
+  # installed conversions. Each build gets a fresh private index cache.
+  source("r/R/directed.R", local = TRUE)
+  load(file.path(stage, "r/R/sysdata.rda"))
+  idx <- mapping_index(cs)
+  d <- records[
+    records$kind %in%
       c("encode", "policy", "period", "annual", "timeless") &
-      x$method != "decode",
+      records$method != "decode",
   ]
+  d <- audit_ranges(d, records)
+  d$ccid <- reg$ccid[d$id]
   parent <- match(reg$legacy_ccid, reg$ccid)
   base <- ifelse(is.na(parent), seq_len(nrow(reg)), parent)
   d$baseline <- d$reverse <- NA_character_
-  for (k in unique(d$scheme)) {
-    j <- which(d$scheme == k)
-    d$baseline[j] <- as.character(cs[[k]][base[d$id[j]]])
-    if (!k %in% exact) {
-      next
-    }
-    changes <- x[x$scheme == k, ]
-    values <- as.character(cs[[k]])
-    values[changes$id[changes$kind == "remove"]] <- NA
-    add <- changes[changes$kind == "decode", ]
-    static <- j[d$kind[j] == "encode" & !is.na(d$code[j])]
-    pos <- match(d$code[static], c(values, add$code))
-    d$reverse[static] <- reg$ccid[c(seq_along(values), add$id)[pos]]
-  }
-  d$legacy <- d$code
-  d$legacy[d$kind == "policy"] <- NA_character_
-  d$strict <- d$legacy
+  d$legacy <- d$strict <- d$code
   d$strict[d$method == "reconcile"] <- NA_character_
-  d$lossy <- d$reverse != d$ccid
+  d$lossy <- NA
+  for (k in unique(d$scheme)) {
+    rows <- which(d$scheme == k)
+    d$baseline[rows] <- as.character(cs[[k]][base[d$id[rows]]])
+    for (dated in c(FALSE, TRUE)) {
+      j <- rows[(d$kind[rows] != "encode") == dated]
+      if (!length(j)) {
+        next
+      }
+      keys <- d$start[j]
+      if (dated) {
+        if (any(nchar(keys) == 7)) {
+          keys[nchar(keys) == 7] <- paste0(keys[nchar(keys) == 7], "-01")
+        }
+        eligible <- Map(
+          function(id, key) entity_days(id, window_days(key), idx),
+          d$id[j],
+          keys
+        )
+        decoded <- list(
+          row = d$id[j],
+          ambiguous = rep(FALSE, length(j)),
+          eligible = eligible
+        )
+        result <- encode_values(decoded, k, keys, cs, FALSE, idx, TRUE)
+        d$legacy[j] <- as.character(result$value)
+        d$method[j] <- result$method
+        d$strict[j] <- if (any(idx$policy[[k]]$method == "reconcile")) {
+          as.character(
+            encode_values(decoded, k, keys, cs, TRUE, idx, FALSE)$value
+          )
+        } else {
+          d$legacy[j]
+        }
+      }
+      if (!k %in% exact && k != "country.name.en") {
+        next
+      }
+      field <- if (k == "country.name.en") "country.name.en.regex" else k
+      ok <- !is.na(d$legacy[j]) & nzchar(d$legacy[j])
+      if (!any(ok)) {
+        next
+      }
+      j <- j[ok]
+      reverse <- decode_inputs(
+        normalize_codes(d$legacy[j], field),
+        keys[ok],
+        field,
+        cs,
+        FALSE,
+        idx
+      )$row
+      d$reverse[j] <- reg$ccid[reverse]
+      d$lossy[j] <- is.na(reverse) | reverse != d$id[j]
+    }
+  }
   d$lossy[d$method == "reconcile"] <- TRUE
   precision <- function(endpoint) {
     c("year", "month", "day")[match(nchar(endpoint), c(4, 7, 10))]
   }
-  d$start_precision <- precision(d$start)
-  d$end_precision <- precision(d$end)
+  d$start_precision <- precision(d$source_start)
+  d$end_precision <- precision(d$source_end)
   names(d)[names(d) == "scheme"] <- "destination"
   write_codes(
     d[setdiff(names(d), c("id", "code"))],
