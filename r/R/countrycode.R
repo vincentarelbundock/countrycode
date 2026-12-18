@@ -11,8 +11,10 @@
 #' dictionary.
 #'
 #' Use `date` to distinguish assignments in CoW, Polity IV/V, V-Dem and
-#' Gleditsch-Ward. Ties, gaps and unsupported dated schemes give missing
-#' results. For a reconciled country-year table see [codelist_panel].
+#' Gleditsch-Ward. Each scheme without dated assignments uses its static
+#' codes. These codes do not establish historical validity. Ties, gaps in
+#' dated coverage and missing dates give missing results.
+#' For a reconciled country-year table see [codelist_panel].
 #' The dated, strict and CSV options require the built-in matcher.
 #' To override one decision, edit the CSV's `override` column and pass its
 #' path to `custom_match`. Blank accepts the result and `<NA>` clears it

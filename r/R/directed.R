@@ -224,8 +224,13 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
     h <- regex_hits(values, field, table, idx)
     hits <- split(seq_along(h$id), h$position)
   }
-  if (!dated && !regex) {
+  # Only a scheme with no temporal records can use its static codes.
+  static <- !regex && (!dated || is.null(idx$times[[field]]))
+  if (static) {
     row <- static_rows(values, field, table, idx)
+    if (dated) {
+      row[keys == "<NA>"] <- NA_integer_
+    }
   }
   if (!dated && regex) {
     rules <- idx$patterns[[field]]
@@ -256,9 +261,9 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
       }
     }
   }
-  if (dated) {
+  if (dated && !static) {
     d <- idx$times[[field]]
-    if (!regex && !is.null(d)) {
+    if (!regex) {
       d <- d[d$method != "encode", ]
       groups <- split(seq_len(nrow(d)), normalize_codes(d$code, field))
     }
@@ -292,9 +297,6 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
           candidates[cols] <- rules[h$rule[j], cols, drop = FALSE]
         }
       } else {
-        if (is.null(d)) {
-          next
-        }
         j <- groups[[as.character(values[i])]]
         if (!length(j)) {
           next
@@ -321,7 +323,7 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
     for (j in seq_len(nrow(dispute))) {
       a <- dispute[j, ]
       active <- rep(
-        a$method == "timeless" || (!dated && a$method == "static"),
+        a$method == "timeless" || (static && a$method == "static"),
         length(row)
       )
       if (dated && a$method == "period") {
@@ -330,6 +332,7 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
           active[i] <- any(days >= a$first & days <= a$last)
         }
       }
+      active[keys == "<NA>"] <- FALSE
       ambiguous[active & values %in% normalize_codes(a$code, field)] <- TRUE
     }
   }
@@ -375,19 +378,19 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
   }
   method <- rep("direct", length(row))
   reason <- rep("", length(row))
-  if (dated && field != "country.name.en") {
+  timed <- dated && !is.null(idx$times[[field]])
+  if (timed) {
     out[] <- NA
     d <- idx$times[[field]]
     policies <- idx$policy[[field]]
-    groups <- list()
-    if (!is.null(d)) {
-      d <- d[d$method != "decode", ]
-      groups <- split(seq_len(nrow(d)), d$id)
-    }
+    d <- d[d$method != "decode", ]
+    groups <- split(seq_len(nrow(d)), d$id)
     for (i in which(!is.na(row))) {
       id <- row[i]
       days <- window_days(keys[i])
       allowed <- decoded$eligible[[i]]
+      # Static origins leave the whole window for the destination.
+      if (is.null(allowed)) allowed <- list(days, days)
       available <- allowed
       limits <- list()
       rows <- groups[[as.character(id)]]
@@ -477,7 +480,7 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
   if (report) {
     miss <- is.na(out) & method != "blocked"
     method[miss] <- "missing"
-    reason[miss] <- if (dated) {
+    reason[miss] <- if (timed) {
       "No dated destination code"
     } else {
       "No destination code"

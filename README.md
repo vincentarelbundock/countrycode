@@ -162,8 +162,14 @@ covering the most days within that entity's coverage. Ties and unresolved
 boundaries give missing results. Annual records can answer year queries
 only. For example, Gleditsch–Ward records `GDR` through 1990-10-02, while
 CoW supplies annual observations. Dated lookups use documented coverage
-in CoW, Polity IV/V, V-Dem and Gleditsch–Ward. A missing date or absent
-coverage gives a missing result, including for undated ISO assignments.
+in CoW, Polity IV/V, V-Dem and Gleditsch–Ward. A missing date or a gap in a dated
+scheme gives a missing result.
+
+If the origin or destination has no dated assignments, the conversion
+uses its static codes. For example, converting CoW `RUS` to ISO3 in 2000
+returns `RUS` in both modes. In 1980 the same input identifies the Soviet
+Union. Legacy mode returns `RUS`, while strict mode returns a missing value.
+A static ISO code does not establish that ISO used it on the requested date.
 
 Pass `decisions="matches.csv"` to inspect the dictionary result for each
 distinct input, date and destination before fallback and replacement.
