@@ -1,0 +1,63 @@
+ccid,destination,action,target_ccid,reason,reference
+SUHH,ar5,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,cctld,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,continent,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,country.name.de,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,country.name.es,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,country.name.fr,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,country.name.it,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,cow.name,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,cowc,share,RUS,Shared source code,#393
+SUHH,cown,share,RUS,Shared source code,#393
+SUHH,currency,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,ecb,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,eurocontrol_pru,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,eurocontrol_statfor,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,eurostat,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,fao,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,fips,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,gaul,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,genc2c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,genc3c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,genc3n,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,gwc,share,RUS,Shared source code,#393
+SUHH,gwn,share,RUS,Shared source code,#393
+SUHH,icao.region,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,imf,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,ioc,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso.name.en,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso.name.fr,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso2c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso3c,reconcile,RUS,Preserve modern ISO conversion,#393
+SUHH,iso3n,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso4217c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,iso4217n,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,region,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,region23,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,telephone,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.ar,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.en,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.es,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.fr,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.ru,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.name.zh,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.region.code,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.region.name,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.regionsub.code,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,un.regionsub.name,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,unhcr,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,unhcr.region,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,unicode.symbol,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,unpd,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,vdem,share,RUS,Shared source code,#393
+SUHH,vdem.name,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,wb,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,wb_api2c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,wb_api3c,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,wvs,reconcile,RUS,Preserve modern Russia conversion,#393
+SUHH,@cldr,reconcile,RUS,Preserve modern Russia conversion,#393
+XPRU,p4c,missing,,Keep Prussia distinct from Germany,#393
+XPRU,p4n,missing,,Keep Prussia distinct from Germany,#393
+XPRU,p5c,missing,,Keep Prussia distinct from Germany,#393
+XPRU,p5n,missing,,Keep Prussia distinct from Germany,#393

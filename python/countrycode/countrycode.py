@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import csv
 import importlib
-import math
 import os
 import re
 import sys
 import warnings
 from collections.abc import Mapping, Sequence
+from functools import cache
 from pathlib import Path
 from typing import Any
+
+from ._directed import Index, write_decisions
+from ._directed import coerce_numeric as _coerce_numeric
+from ._directed import missing as _is_missing
 
 pkg_dir = Path(__file__).resolve().parent
 
@@ -91,15 +95,6 @@ _VALID_DEFAULT_ORIGINS = {
     "wvs",
     *_REGEX_ORIGINS,
 }
-
-
-def _is_missing(value: Any) -> bool:
-    if value is None:
-        return True
-    try:
-        return isinstance(value, float) and math.isnan(value)
-    except TypeError:
-        return False
 
 
 def _read_csv(path: Path) -> dict[str, list[Any]]:
@@ -221,12 +216,6 @@ def _restore_type(values: list[Any], original: Any, input_type: str) -> Any:
     return values
 
 
-def _coerce_numeric(value: Any) -> Any:
-    if isinstance(value, str) and value.isdigit():
-        return int(value)
-    return value
-
-
 def _warn_unmatched(values: list[Any]) -> None:
     unmatched = list(dict.fromkeys(repr(value) for value in values))
     if unmatched:
@@ -337,8 +326,11 @@ def countrycode(
     *,
     warn: bool = True,
     nomatch: Any = _DEFAULT_NOMATCH,
-    custom_match: Mapping[Any, Any] | None = None,
+    custom_match: Mapping[Any, Any] | str | os.PathLike | None = None,
     origin_regex: bool | None = None,
+    mode: str = "legacy",
+    decisions: str | os.PathLike | None = None,
+    date: Any = None,
 ) -> Any:
     """Convert country codes or names from one format to another.
 
@@ -365,7 +357,11 @@ def countrycode(
         nomatch: Replacement for unmatched values. By default they become
             ``None``. Pass ``None`` to preserve the original inputs, a scalar
             to use one replacement, or a sequence matching ``sourcevar``.
-        custom_match: Mapping of input values to destination values. These
+        mode: "legacy" allows reviewed reconciliations. "strict" disables them.
+        date: Calendar year or datetime.date, scalar or one per input. A year
+            selects the unique longest-covered entity and then code.
+        decisions: UTF-8 CSV path to record dictionary decisions before replacement.
+        custom_match: Decision CSV path or mapping of inputs to destinations. These
             overrides supersede normal or ambiguous matches.
         origin_regex: Whether the origin column contains regular expressions.
             The default selects regex matching for built-in country-name
@@ -404,11 +400,12 @@ def countrycode(
         'SRB'
 
     Note:
-        Country-year data require special care because some political units,
-        including Vietnam and Serbia, change codes over time. For panel data,
-        prefer :func:`countrycode.datasets.load_codelist_panel` and merge on
-        the appropriate year instead of relying on the cross-sectional
-        dictionary.
+        Use date for documented CoW, Polity IV/V, V-Dem and Gleditsch-Ward
+        coverage. Ties, gaps and unsupported dated schemes give missing
+        results. Annual records cannot resolve an exact day. The dated,
+        strict and CSV options require the built-in matcher. Edit only
+        the override column of a decisions CSV. Blank accepts the result
+        and <NA> clears it before the next destination is tried.
     """
     if not isinstance(origin, str):
         raise TypeError("origin must be a string.")
@@ -443,7 +440,31 @@ def countrycode(
     else:
         use_regex = origin_regex
 
-    if not use_regex:
+    if not isinstance(mode, str) or mode not in ("strict", "legacy"):
+        raise ValueError("mode must be 'legacy' or 'strict'")
+    directed = using_default and use_regex == (origin in _REGEX_ORIGINS)
+    csv_path = custom_match if isinstance(custom_match, (str, os.PathLike)) else None
+    for path in (csv_path, decisions):
+        if path is not None and (
+            not isinstance(path, (str, os.PathLike)) or not os.fspath(path)
+        ):
+            raise ValueError("Expected a nonempty file path")
+    if csv_path is not None:
+        custom_match = None
+    if (
+        decisions is not None
+        and csv_path is not None
+        and Path(csv_path).resolve() == Path(decisions).resolve()
+    ):
+        raise ValueError("Cannot overwrite the input decisions file")
+    if not directed and (
+        mode == "strict"
+        or date is not None
+        or csv_path is not None
+        or decisions is not None
+    ):
+        raise ValueError("Directed options require the default built-in matcher")
+    if not use_regex and not directed:
         seen = set()
         duplicates = set()
         for value in dictionary[origin]:
@@ -485,7 +506,8 @@ def countrycode(
 
     result = [None] * len(source)
     all_ambiguous: dict[int, list[Any]] = {}
-    if use_regex:
+    exact_lookup = None
+    if use_regex and not directed:
         if using_default:
             patterns = _DEFAULT_REGEX_PATTERNS.get(origin)
             if patterns is None:
@@ -498,7 +520,7 @@ def countrycode(
         else:
             patterns = None
         regex_matches = _regex_match_rows(source, origin, dictionary, patterns)
-    else:
+    elif not use_regex:
         ignore_case = (
             using_default and "country" not in origin and origin != "unicode.symbol"
         )
@@ -508,18 +530,33 @@ def countrycode(
             exact_lookup = _exact_index(origin, dictionary, ignore_case=ignore_case)
             if using_default:
                 _DEFAULT_EXACT_INDEXES[cache_key] = exact_lookup
-    for dest in destinations:
-        if use_regex:
-            converted, ambiguous = _regex_convert(regex_matches, dest, dictionary)
-        else:
-            converted, ambiguous = _exact_convert(
-                source, dest, dictionary, exact_lookup, ignore_case=ignore_case
-            )
-        all_ambiguous.update(ambiguous)
-        result = [
-            new if _is_missing(old) and not _is_missing(new) else old
-            for old, new in zip(result, converted)
-        ]
+    if directed:
+        index = _index()
+        result, all_ambiguous, records = index.convert(
+            source,
+            origin,
+            destinations,
+            exact_lookup,
+            use_regex,
+            mode,
+            date,
+            csv_path,
+            decisions,
+            _VALID_DEFAULT_ORIGINS,
+        )
+    else:
+        for dest in destinations:
+            if use_regex:
+                converted, ambiguous = _regex_convert(regex_matches, dest, dictionary)
+            else:
+                converted, ambiguous = _exact_convert(
+                    source, dest, dictionary, exact_lookup, ignore_case=ignore_case
+                )
+            all_ambiguous.update(ambiguous)
+            result = [
+                new if _is_missing(old) and not _is_missing(new) else old
+                for old, new in zip(result, converted)
+            ]
 
     if custom_match:
         result = [
@@ -568,7 +605,10 @@ def countrycode(
                 ]
             )
 
-    return _restore_type(result, sourcevar, input_type)
+    restored = _restore_type(result, sourcevar, input_type)
+    if decisions is not None:
+        write_decisions(decisions, records)
+    return restored
 
 
 # Backwards-compatible helpers. These deliberately use exact/regex semantics
@@ -587,3 +627,8 @@ def replace_regex(sourcevar, origin, destination, codelist):
 
 _BUILTIN_CODELIST = _prepare_codelist()
 codelist = {name: list(values) for name, values in _BUILTIN_CODELIST.items()}
+
+
+@cache
+def _index():
+    return Index(_BUILTIN_CODELIST)

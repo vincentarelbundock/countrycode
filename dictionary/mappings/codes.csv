@@ -1,0 +1,6 @@
+ccid,scheme,code,decode,encode,source,reason,operation,expected_source,expected_code,expected_decode,expected_encode
+SUHH,p4c,USR,TRUE,TRUE,polity4,Distinct Soviet code,add,,,,
+SUHH,p4n,364,TRUE,TRUE,polity4,Distinct Soviet code,add,,,,
+SUHH,p5c,USR,TRUE,TRUE,polity5,Distinct Soviet code,add,,,,
+SUHH,p5n,364,TRUE,TRUE,polity5,Distinct Soviet code,add,,,,
+SUHH,p4.name,USSR,FALSE,TRUE,polity4,Polity label,add,,,,

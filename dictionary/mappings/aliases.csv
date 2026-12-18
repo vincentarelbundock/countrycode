@@ -1,0 +1,7 @@
+ccid,origin,pattern,source,reason
+RUS,country.name.de.regex,\brussland|russ.*föderation,regex,Separate Russia and Soviet Union (#393)
+SUHH,country.name.de.regex,sowjet.?union|u\.?s\.?s\.?r|sowjet.?republik|udssr,regex,Separate Russia and Soviet Union (#393)
+RUS,country.name.en.regex,\brussia,regex,Separate Russia and Soviet Union (#393)
+SUHH,country.name.en.regex,soviet.?union|u\.?s\.?s\.?r|socialist.?republics,regex,Separate Russia and Soviet Union (#393)
+RUS,country.name.es.regex,^(?!.*\bbielo).*rus(?:ia|o|a),regex,Separate Russia and Soviet Union (#393)
+SUHH,country.name.es.regex,uni[oó].*sovi[eé]t,regex,Separate Russia and Soviet Union (#393)

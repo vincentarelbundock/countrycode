@@ -28,7 +28,11 @@ sources <- lapply(files, read_codes)
 sources$small_countries <- small_countries
 sources$telephone <- telephone
 sources$vdem <- vdem
-sources <- lapply(sources, index_codes)
+source("scripts/directed.R")
+raw <- sources
+raw$vdem <- vdem_source
+raw$telephone <- telephone_source
+sources <- public_sources(sources)
 
 # Each source has unique keys. Match directly to preserve the order and
 # types of the left table, including missing values for unmatched rows.
@@ -72,12 +76,17 @@ for (name in setdiff(names(pan), c(key, "year"))) {
   rows <- match(latest[[key]], pan[[key]][valid])
   latest[[name]] <- pan[[name]][valid][rows]
 }
-historical <- latest$p4.name %in% c("Prussia", "Serbia and Montenegro")
-latest[historical, c("p4n", "p4c", "p5n", "p5c")] <- NA
-latest$vdem[latest$vdem.name %in% "Czechoslovakia"] <- NA
-# CoW 2024 reuses 345 for Serbia from 2006. Retain YUG as a historical
-# alphabetic code, but give the numeric origin to its most recent holder.
-latest$cown[latest$cowc %in% "YUG" & latest$cown %in% 345] <- NA_real_
+exclusions <- mapping("exclusions")
+for (i in seq_len(nrow(exclusions))) {
+  rule <- exclusions[i, ]
+  if (rule$scope == "panel") {
+    next
+  }
+  stopifnot(rule$scope == "static", rule$scheme %in% names(raw[[rule$source]]))
+  row <- which(latest[[key]] == CountryToRegex(rule$record_key))
+  stopifnot(length(row) == 1, latest[[rule$scheme]][row] == rule$expected_code)
+  latest[[rule$scheme]][row] <- NA
+}
 cs <- join_codes(cs, latest)
 
 priority <- c(
@@ -124,18 +133,28 @@ attributes(codelist) <- list(
   class = class(codelist)
 )
 codelist_panel <- as_dictionary(pan)
-save(codelist, file = "r/data/codelist.rda", compress = "xz", version = 2)
+stage <- tempfile()
+for (path in c("r/R", "r/data", "dictionary", "python/countrycode/data")) {
+  dir.create(file.path(stage, path), recursive = TRUE)
+}
+compile_mappings(cs, raw, stage)
+save(
+  codelist,
+  file = file.path(stage, "r/data/codelist.rda"),
+  compress = "xz",
+  version = 2
+)
 save(
   codelist_panel,
-  file = "r/data/codelist_panel.rda",
+  file = file.path(stage, "r/data/codelist_panel.rda"),
   compress = "xz",
   version = 2
 )
 write_codes(
   cs[!startsWith(names(cs), "cldr")],
-  "dictionary/codelist_without_cldr.csv"
+  file.path(stage, "dictionary/codelist_without_cldr.csv")
 )
-write_codes(pan, "dictionary/codelist_panel_without_cldr.csv")
+write_codes(pan, file.path(stage, "dictionary/codelist_panel_without_cldr.csv"))
 
 # Export the same tables and supplementary data for the Python package.
 source("dictionary/get_countryname_dict.R", local = TRUE)
@@ -150,11 +169,11 @@ cldr_examples <- data.frame(
 )
 save(
   cldr_examples,
-  file = "r/data/cldr_examples.rda",
+  file = file.path(stage, "r/data/cldr_examples.rda"),
   compress = "xz",
   version = 2
 )
-output <- "python/countrycode/data"
+output <- file.path(stage, "python/countrycode/data")
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 for (name in c(
   "codelist",
@@ -177,4 +196,10 @@ for (name in c(
     identical(names(exported), names(data)),
     all(mapply(function(x, y) identical(as.character(x), y), data, exported))
   )
+}
+
+dir.create("build", showWarnings = FALSE)
+for (path in list.files(stage, recursive = TRUE)) {
+  target <- if (grepl("/", path)) path else file.path("build", path)
+  stopifnot(file.copy(file.path(stage, path), target, overwrite = TRUE))
 }

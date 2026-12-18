@@ -1,0 +1,5 @@
+source,selector,key,expected_count,public_ccid,ccid,reason,start,end
+polity4,label,USSR,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+polity5,label,USSR,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+cow,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+vdem,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991

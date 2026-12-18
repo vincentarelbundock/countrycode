@@ -12,7 +12,10 @@ countrycode(
   nomatch = NA,
   custom_dict = NULL,
   custom_match = NULL,
-  origin_regex = NULL
+  origin_regex = NULL,
+  mode = "legacy",
+  decisions = NULL,
+  date = NULL
 )
 }
 \arguments{
@@ -51,7 +54,7 @@ of columns containing regular expressions.
 of columns that are accepted as valid origin codes.
 }}
 
-\item{custom_match}{A named vector which supplies custom origin and
+\item{custom_match}{An unnamed path to an edited decision CSV or a named vector which supplies custom origin and
 destination matches that will supercede any matching default result. The name
 of each element will be used as the origin code, and the value of each
 element will be used as the destination code. Values supplied via
@@ -65,6 +68,14 @@ regex, if FALSE they will be matched exactly. When NULL,
 \code{countrycode} will behave as TRUE if the origin name is in the
 \code{custom_dictionary}'s \code{origin_regex} attribute, and FALSE
 otherwise. See examples section below.}
+
+\item{mode}{\code{"legacy"} permits reviewed reconciliations. \code{"strict"} skips them.}
+
+\item{decisions}{Optional path to a UTF-8 CSV of dictionary decisions.}
+
+\item{date}{Calendar year or \code{Date}, scalar or one per observation. Years
+select the unique longest-covered entity and then code. Annual records
+alone cannot resolve an exact day. Omit for the static dictionary.}
 }
 \description{
 Converts long country names into one of many different coding schemes.
@@ -77,20 +88,19 @@ For a complete description of available country codes and languages,
 please see the documentation for the \code{\link{codelist}} conversion
 dictionary.
 
-Panel data (i.e., country-year) can pose particular problems when
-converting codes. For instance, some countries like Vietnam or Serbia go
-through political transitions that justify changing codes over time. This
-can pose problems when using codes from organizations like CoW or Polity IV,
-which produce codes in country-year format. Instead of converting codes
-using \code{countrycode()}, we recommend that users use the
-\code{\link{codelist_panel}} data.frame as a base into which they can
-merge their other data. This data.frame includes most relevant code, and is
-already "reconciled" to ensure that each political unit is only represented
-by one row in any given year. From there, it is just a matter of using \code{\link[=merge]{merge()}}
-to combine different datasets which use different codes.
+Use \code{date} to distinguish assignments in CoW, Polity IV/V, V-Dem and
+Gleditsch-Ward. Ties, gaps and unsupported dated schemes give missing
+results. For a reconciled country-year table see \link{codelist_panel}.
+The dated, strict and CSV options require the built-in matcher.
+To override one decision, edit the CSV's \code{override} column and pass its
+path to \code{custom_match}. Blank accepts the result and \verb{<NA>} clears it
+before the next destination is tried.
 }
 \examples{
 library(countrycode)
+
+countrycode(c("RUS", "RUS"), "cowc", "p4c", date = c(1980, 2000))
+countrycode("USSR", "country.name", c("iso3c", "p4c"), mode = "strict", warn = FALSE)
 
 # ISO to Correlates of War
 countrycode(c('USA', 'DZA'), origin = 'iso3c', destination = 'cown')

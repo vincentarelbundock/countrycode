@@ -1,0 +1,665 @@
+# Build private lookup indexes. The ordinary public rows supply the bulk of
+# the static values. Only differences, extra decoders and periods are shipped.
+mapping <- function(name) {
+  path <- file.path("dictionary/mappings", paste0(name, ".csv"))
+  x <- read.csv(
+    path,
+    colClasses = "character",
+    check.names = FALSE,
+    na.strings = NULL,
+    encoding = "UTF-8"
+  )
+  for (k in intersect(c("reason", "reference", "source"), names(x))) {
+    if (!all(nzchar(x[[k]]))) stop("Missing ", k, " in ", path)
+  }
+  x
+}
+
+unique_keys <- function(data, keys) {
+  i <- anyDuplicated(data[keys])
+  if (i) stop("Conflicting mapping: ", paste(data[i, keys], collapse = " / "))
+}
+
+# Dates in the build are character strings. Compile endpoint uncertainty
+# to inclusive day numbers relative to 1970-01-01 for both runtimes.
+bounds <- function(x) {
+  stopifnot(
+    all(grepl("^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$", x)),
+    !any(startsWith(x, "0000"))
+  )
+  y <- as.integer(substr(x, 1, 4))
+  m <- as.integer(substr(x, 6, 7))
+  m[is.na(m)] <- 1L
+  day <- as.integer(substr(x, 9, 10))
+  day[is.na(day)] <- 1L
+  first <- as.Date(sprintf("%04d-%02d-%02d", y, m, day), format = "%Y-%m-%d")
+  stopifnot(!anyNA(first))
+  last <- first
+  year <- nchar(x) == 4L
+  month <- nchar(x) == 7L
+  last[year] <- as.Date(sprintf("%04d-12-31", y[year]), format = "%Y-%m-%d")
+  last[month] <- as.Date(format(first[month] + 32, "%Y-%m-01")) - 1
+  data.frame(lo = as.integer(first), hi = as.integer(last))
+}
+
+# Compress consecutive annual observations without bridging gaps or
+# implying that an observation was valid on any particular day.
+annual_runs <- function(x, fields) {
+  x <- x[order(x$id, x$year), ]
+  do.call(
+    rbind,
+    lapply(fields, function(field) {
+      d <- x[!is.na(x[[field]]), ]
+      key <- paste(d$id, d[[field]], sep = "\r")
+      breaks <- diff(d$year) != 1 | key[-1] != key[-length(key)]
+      first <- c(TRUE, breaks)
+      data.frame(
+        id = d$id[first],
+        scheme = field,
+        code = as.character(d[[field]][first]),
+        start = d$year[first],
+        end = d$year[c(breaks, TRUE)]
+      )
+    })
+  )
+}
+
+# Check the inventory before resolving public rows. Source-only entities
+# participate in directed lookup even when there is no row to join.
+source_keys <- function(inventory, source, label) {
+  part <- inventory[inventory$source == source, ]
+  k <- match(label, part$source_key)
+  if (anyNA(k)) {
+    stop(
+      "Unregistered source entity in ",
+      source,
+      ": ",
+      paste(unique(label[is.na(k)]), collapse = ", ")
+    )
+  }
+  part$ccid[k]
+}
+
+public_sources <- function(sources) {
+  reg <- mapping("entities")
+  inventory <- mapping("source_entities")
+  exclusions <- mapping("exclusions")
+  stopifnot(
+    all(exclusions$scope %in% c("static", "panel")),
+    all(exclusions$source %in% names(sources))
+  )
+  for (s in names(sources)) {
+    x <- sources[[s]]
+    key <- source_keys(inventory, s, x$country)
+    for (i in which(exclusions$scope == "panel" & exclusions$source == s)) {
+      a <- exclusions[i, ]
+      j <- which(x$country == a$record_key & x$year == as.integer(a$year))
+      stopifnot(
+        length(j) == 1,
+        a$scheme %in% names(x),
+        x[[a$scheme]][j] == a$expected_code
+      )
+      x[[a$scheme]][j] <- NA
+    }
+    id <- match(key, reg$ccid)
+    stopifnot(!anyNA(id))
+    # Historical series can contribute to the existing combined public row.
+    keep <- nzchar(reg$public_row[id]) |
+      ("year" %in% names(x) & nzchar(reg$legacy_ccid[id]))
+    projected <- ifelse(
+      nzchar(reg$public_row[id]),
+      id,
+      match(reg$legacy_ccid[id], reg$ccid)
+    )
+    x <- x[keep, , drop = FALSE]
+    x$country.name.en.regex <- regex_dictionary$country.name.en.regex[match(
+      reg$public_row[projected[keep]],
+      regex_dictionary$country.name.en
+    )]
+    x$country <- NULL
+    check_codes(x)
+    sources[[s]] <- x
+  }
+  sources
+}
+
+compile_mappings <- function(cs, raw, stage) {
+  reg <- mapping("entities")
+  schemes <- mapping("schemes")
+  inventory <- mapping("source_entities")
+  assignments <- mapping("source_assignments")
+  codes <- mapping("codes")
+  policies <- mapping("decisions")
+  patterns <- mapping("aliases")
+  disputed <- mapping("ambiguities")
+  periods <- mapping("entity_periods")
+  unique_keys(reg, "ccid")
+  unique_keys(reg, "label")
+  unique_keys(inventory, c("source", "source_key"))
+  unique_keys(schemes, "scheme")
+  stopifnot(
+    all(grepl("^[A-Z]{3,4}$", reg$ccid)),
+    all(grepl("^X[A-Z]{3}$", reg$ccid[reg$source == "countrycode"])),
+    all(reg$source %in% c("iso3166-1", "iso3166-3", "countrycode")),
+    all(reg$legacy_ccid %in% c("", reg$ccid)),
+    all(reg$ccid != reg$legacy_ccid),
+    setequal(
+      schemes$scheme,
+      grep("^cldr[.]", names(cs), invert = TRUE, value = TRUE)
+    ),
+    all(schemes$type == vapply(cs[schemes$scheme], mode, "")),
+    all(schemes$origin_kind %in% c("disabled", "regex", "exact")),
+    all(schemes$normalization %in% c("fold", "literal"))
+  )
+  iso <- reg$source == "iso3166-1"
+  stopifnot(
+    setequal(reg$ccid[iso], raw$iso$iso3c),
+    all(nchar(reg$ccid[reg$source == "iso3166-3"]) == 4L),
+    all(source_keys(inventory, "iso", raw$iso$country) == raw$iso$iso3c)
+  )
+  exact <- schemes$scheme[schemes$origin_kind == "exact"]
+  regex <- schemes$scheme[schemes$origin_kind == "regex"]
+  # Use the source link, never the order of entities.csv.
+  links <- regex_dictionary$country.name.en[match(
+    cs$country.name.en.regex,
+    regex_dictionary$country.name.en.regex
+  )]
+  public <- match(links, reg$public_row)
+  stopifnot(
+    !anyNA(public),
+    !anyDuplicated(public),
+    sum(nzchar(reg$public_row)) == nrow(cs)
+  )
+  reg <- reg[c(public, setdiff(order(reg$label, method = "radix"), public)), ]
+  idx <- function(keys) {
+    i <- match(keys, reg$ccid)
+    if (anyNA(i)) {
+      stop(
+        "Unknown entity in mappings: ",
+        paste(unique(keys[is.na(i)]), collapse = ", ")
+      )
+    }
+    i
+  }
+  invisible(idx(inventory$ccid))
+  unique_keys(reg[reg$public_row != "", ], "public_row")
+  n <- nrow(cs)
+  ids <- seq_len(nrow(reg))
+  records <- new.env(parent = emptyenv())
+  records$rows <- list()
+  emit <- function(
+    kind,
+    id,
+    scheme,
+    code,
+    method = "",
+    reason = "",
+    start = "",
+    end = ""
+  ) {
+    if (!length(id)) {
+      return(invisible(NULL))
+    }
+    records$rows[[length(records$rows) + 1L]] <- data.frame(
+      kind,
+      id,
+      scheme,
+      code = as.character(code),
+      method,
+      reason,
+      start,
+      end,
+      stringsAsFactors = FALSE
+    )
+  }
+  extra <- ids[ids > n]
+  emit("encode", extra, "country.name.en", reg$label[extra], "direct")
+  parent <- which(reg$legacy_ccid != "")
+  emit("parent", parent, "", idx(reg$legacy_ccid[parent]))
+  scope <- function(d) {
+    for (k in c("scope", "start", "end")) {
+      if (!k %in% names(d)) d[[k]] <- rep("", nrow(d))
+    }
+    d$scope[d$scope == ""] <- "static"
+    stopifnot(
+      all(d$scope %in% c("static", "period", "timeless")),
+      all((d$scope == "period") == nzchar(d$start)),
+      all(nzchar(d$start) == nzchar(d$end))
+    )
+    d
+  }
+  source_id <- function(source, label) {
+    idx(source_keys(inventory, source, label))
+  }
+  # Original snapshots only. Never use the extended public panel as evidence.
+  observed <- list()
+  audit <- list()
+  stopifnot(all(assignments$source %in% names(raw)))
+  for (s in names(raw)) {
+    x <- raw[[s]]
+    fields <- setdiff(names(x), c("country", "year"))
+    x$id <- source_id(s, x$country)
+    if (!"year" %in% names(x)) {
+      for (k in fields) {
+        private <- which(x$id > n & !is.na(x[[k]]))
+        if (!length(private)) {
+          next
+        }
+        emit("encode", x$id[private], k, x[[k]][private], "direct")
+        if (k %in% exact) emit("decode", x$id[private], k, x[[k]][private])
+      }
+      audit[[s]] <- unique(data.frame(
+        source = s,
+        key = x$country,
+        year = "",
+        id = x$id
+      ))
+      next
+    }
+    matched <- rep(FALSE, nrow(x))
+    for (i in which(assignments$source == s)) {
+      a <- assignments[i, ]
+      stopifnot(a$selector %in% c("label", "record"))
+      label <- if (a$selector == "record") {
+        paste(x$country, x$year, sep = "/")
+      } else {
+        x$country
+      }
+      hit <- label == a$key &
+        x$year >= as.integer(a$start) &
+        x$year <= as.integer(a$end)
+      stopifnot(
+        sum(hit) == as.integer(a$expected_count),
+        any(hit),
+        !any(matched[hit])
+      )
+      if (nzchar(a$public_ccid)) {
+        stopifnot(all(
+          CountryToRegex(unique(x$country[hit])) ==
+            cs$country.name.en.regex[idx(a$public_ccid)]
+        ))
+      }
+      x$id[hit] <- idx(a$ccid)
+      matched[hit] <- TRUE
+    }
+    audit[[s]] <- data.frame(
+      source = s,
+      key = x$country,
+      year = x$year,
+      id = x$id
+    )
+    if (length(fields)) observed[[s]] <- annual_runs(x, fields)
+  }
+  evidence <- do.call(rbind, audit)
+  write_codes(
+    data.frame(evidence[1:3], ccid = reg$ccid[evidence$id]),
+    file.path(stage, "sources.csv")
+  )
+  annual <- do.call(rbind, observed)
+  emit(
+    "annual",
+    annual$id,
+    annual$scheme,
+    annual$code,
+    "direct",
+    "",
+    annual$start,
+    annual$end
+  )
+  gw <- read_codes("dictionary/gw-intervals.csv")
+  gid <- source_id("gw", gw$countryname)
+  for (scheme in c("gwc", "gwn")) {
+    value <- if (scheme == "gwc") gw$stateid else gw$statenumber
+    emit("period", gid, scheme, value, "direct", "", gw$start, gw$end)
+  }
+  if (nrow(periods)) {
+    emit(
+      "bounds",
+      idx(periods$ccid),
+      "",
+      "",
+      start = periods$start,
+      end = periods$end
+    )
+  }
+  # Directional aliases replace patterns only in the runtime matcher.
+  patterns <- scope(patterns)
+  stopifnot(all(patterns$origin %in% regex))
+  for (pattern in patterns$pattern) {
+    grepl(pattern, "", perl = TRUE)
+  }
+  emit(
+    "pattern",
+    idx(patterns$ccid),
+    patterns$origin,
+    patterns$pattern,
+    patterns$scope,
+    "",
+    patterns$start,
+    patterns$end
+  )
+  codes <- scope(codes)
+  stopifnot(
+    all(codes$operation %in% c("add", "replace")),
+    all(codes$scheme %in% names(cs)),
+    all(codes$decode %in% c("TRUE", "FALSE")),
+    all(codes$encode %in% c("TRUE", "FALSE")),
+    all(codes$decode == "TRUE" | codes$encode == "TRUE"),
+    all(codes$scheme[codes$decode == "TRUE"] %in% exact)
+  )
+  for (i in seq_len(nrow(codes))) {
+    a <- codes[i, ]
+    j <- idx(a$ccid)
+    k <- a$scheme
+    if (is.numeric(cs[[k]])) {
+      stopifnot(grepl("^(0|[1-9][0-9]*)$", a$code))
+    }
+    if (a$operation == "replace") {
+      stopifnot(
+        a$scope == "static",
+        j <= n,
+        k %in% names(raw[[a$expected_source]]),
+        cs[[k]][j] == a$expected_code,
+        a$expected_decode == as.character(k %in% exact),
+        a$expected_encode == "TRUE"
+      )
+      if (k %in% exact) {
+        emit("remove", j, k, a$expected_code)
+      }
+      if (a$encode == "FALSE") emit("encode", j, k, "", "missing", a$reason)
+    } else {
+      stopifnot(all(a[grep("^expected_", names(a))] == ""))
+    }
+    if (a$scope != "static") {
+      for (direction in c("encode", "decode")) {
+        if (a[[direction]] == "TRUE") {
+          emit(a$scope, j, k, a$code, direction, a$reason, a$start, a$end)
+        }
+      }
+    } else {
+      if (a$decode == "TRUE") {
+        emit("decode", j, k, a$code)
+      }
+      if (a$encode == "TRUE") {
+        if (a$operation == "add") {
+          stopifnot(is.na(cs[[k]][j]))
+        }
+        emit("encode", j, k, a$code, "direct", a$reason)
+      }
+    }
+  }
+  disputed <- scope(disputed)
+  if (nrow(disputed)) {
+    unique_keys(disputed, c("scheme", "code", "ccid", "scope", "start", "end"))
+    stopifnot(
+      all(disputed$scheme %in% exact),
+      all(
+        table(do.call(
+          paste,
+          disputed[c("scheme", "code", "scope", "start", "end")]
+        )) >=
+          2
+      )
+    )
+    emit(
+      "ambiguous",
+      idx(disputed$ccid),
+      disputed$scheme,
+      disputed$code,
+      disputed$scope,
+      "",
+      disputed$start,
+      disputed$end
+    )
+  }
+  policies <- scope(policies)
+  keys <- c("ccid", "destination", "scope", "start", "end")
+  unique_keys(policies, keys)
+  group <- policies[policies$destination == "@cldr", ]
+  policies <- policies[policies$destination != "@cldr", ]
+  specific <- nrow(policies)
+  if (nrow(group)) {
+    columns <- grep("^cldr[.]", names(cs), value = TRUE)
+    expanded <- group[rep(seq_len(nrow(group)), each = length(columns)), ]
+    expanded$destination <- rep(columns, nrow(group))
+    policies <- rbind(
+      policies,
+      expanded[
+        !duplicated(rbind(policies, expanded)[keys])[-seq_len(nrow(policies))],
+      ]
+    )
+  }
+  stopifnot(
+    all(policies$destination %in% names(cs)),
+    all(policies$action %in% c("missing", "share", "reconcile")),
+    all((policies$target_ccid == "") == (policies$action == "missing")),
+    all(policies$target_ccid != policies$ccid)
+  )
+  p <- idx(policies$ccid)
+  t <- match(policies$target_ccid, reg$ccid)
+  stopifnot(all(is.na(t) == (policies$action == "missing")))
+  direct <- do.call(rbind, records$rows)
+  direct <- direct[direct$kind == "encode", ]
+  get_cell <- function(j, k) {
+    patch <- direct$code[direct$id == j & direct$scheme == k]
+    if (length(patch)) patch else as.character(cs[[k]][j])
+  }
+  stopifnot(all(nzchar(patterns$pattern)), all(nzchar(codes$code)))
+  for (i in seq_len(nrow(policies))) {
+    a <- policies[i, ]
+    j <- p[i]
+    k <- a$destination
+    if (
+      !is.na(t[i]) &&
+        any(p == t[i] & policies$destination == k & policies$scope == a$scope)
+    ) {
+      stop("Chained policy for ", k)
+    }
+    if (a$scope != "static") {
+      emit("policy", j, k, t[i], a$action, a$reason, a$start, a$end)
+      next
+    }
+    value <- get_cell(j, k)
+    if (a$action == "missing") {
+      if (!is.na(value) && k %in% exact) {
+        emit("remove", j, k, value)
+      }
+      result <- NA_character_
+    } else {
+      result <- get_cell(t[i], k)
+      if (is.na(result) && i > specific && startsWith(k, "cldr.")) {
+        next
+      }
+      if (is.na(result)) {
+        stop("Missing direct target for ", k)
+      }
+      if (!is.na(value) && (a$action == "reconcile" || value != result)) {
+        stop("Conflicting policy for ", k)
+      }
+    }
+    emit(
+      "encode",
+      j,
+      k,
+      result,
+      if (a$action == "missing") "blocked" else a$action,
+      a$reason
+    )
+  }
+  records <- do.call(rbind, records$rows)
+  verify_indexes(records, cs, reg, exact)
+  write_reports(records, reg, cs, exact, stage)
+  write_codes(mapping("exclusions"), file.path(stage, "exclusions.csv"))
+  publish_index(records, cs, stage)
+}
+
+write_reports <- function(records, reg, cs, exact, stage) {
+  # The crosswalk in sources.csv links annual ranges back to individual observations.
+  x <- records
+  x$ccid <- reg$ccid[x$id]
+  link <- x$kind %in% c("parent", "policy")
+  x$code[link] <- reg$ccid[as.integer(x$code[link])]
+  write_codes(x[names(x) != "id"], file.path(stage, "exceptions.csv"))
+  d <- x[
+    x$kind %in%
+      c("encode", "policy", "period", "annual", "timeless") &
+      x$method != "decode",
+  ]
+  parent <- match(reg$legacy_ccid, reg$ccid)
+  base <- ifelse(is.na(parent), seq_len(nrow(reg)), parent)
+  d$baseline <- d$reverse <- NA_character_
+  for (k in unique(d$scheme)) {
+    j <- which(d$scheme == k)
+    d$baseline[j] <- as.character(cs[[k]][base[d$id[j]]])
+    if (!k %in% exact) {
+      next
+    }
+    changes <- x[x$scheme == k, ]
+    values <- as.character(cs[[k]])
+    values[changes$id[changes$kind == "remove"]] <- NA
+    add <- changes[changes$kind == "decode", ]
+    static <- j[d$kind[j] == "encode" & !is.na(d$code[j])]
+    pos <- match(d$code[static], c(values, add$code))
+    d$reverse[static] <- reg$ccid[c(seq_along(values), add$id)[pos]]
+  }
+  d$legacy <- d$code
+  d$legacy[d$kind == "policy"] <- NA_character_
+  d$strict <- d$legacy
+  d$strict[d$method == "reconcile"] <- NA_character_
+  d$lossy <- d$reverse != d$ccid
+  d$lossy[d$method == "reconcile"] <- TRUE
+  precision <- function(endpoint) {
+    c("year", "month", "day")[match(nchar(endpoint), c(4, 7, 10))]
+  }
+  d$start_precision <- precision(d$start)
+  d$end_precision <- precision(d$end)
+  names(d)[names(d) == "scheme"] <- "destination"
+  write_codes(
+    d[setdiff(names(d), c("id", "code"))],
+    file.path(stage, "decisions.csv")
+  )
+}
+
+verify_indexes <- function(x, cs, reg, exact) {
+  unique_keys(x[x$kind == "encode", ], c("id", "scheme"))
+  for (k in exact) {
+    d <- x[x$scheme == k, ]
+    values <- as.character(cs[[k]])
+    values[d$id[d$kind == "remove"]] <- NA
+    keys <- toupper(c(values[!is.na(values)], d$code[d$kind == "decode"]))
+    stopifnot(
+      !anyDuplicated(keys),
+      !any(
+        toupper(d$code[d$kind == "ambiguous" & d$method == "static"]) %in% keys
+      )
+    )
+  }
+  # Compare every active interval, including long intervals containing
+  # shorter duplicate observations. Uncertain boundaries can overlap.
+  for (kind in c("annual", "period", "timeless", "policy")) {
+    d <- x[x$kind == kind, ]
+    if (!nrow(d)) {
+      next
+    }
+    for (by in c("decode", "encode")) {
+      if (kind == "policy" && by == "decode") {
+        next
+      }
+      a <- if (kind == "policy") d else d[d$method %in% c("direct", by), ]
+      if (!nrow(a)) {
+        next
+      }
+      if (by == "decode") {
+        a <- a[a$scheme %in% exact, ]
+      }
+      key <- paste(a$scheme, if (by == "decode") toupper(a$code) else a$id)
+      val <- if (by == "decode") a$id else a$code
+      start <- rep(-Inf, nrow(a))
+      end <- rep(Inf, nrow(a))
+      dated <- nzchar(a$start)
+      if (any(dated)) {
+        start[dated] <- bounds(a$start[dated])$lo
+        end[dated] <- bounds(a$end[dated])$hi
+      }
+      for (j in split(seq_along(key), key)) {
+        if (
+          length(j) < 2 || (kind != "policy" && length(unique(val[j])) == 1)
+        ) {
+          next
+        }
+        j <- j[order(start[j])]
+        if (any(start[j[-1]] <= cummax(end[j])[-length(j)])) {
+          for (i in j) {
+            if (
+              any(
+                start[j] <= end[i] &
+                  end[j] >= start[i] &
+                  (if (kind == "policy") j != i else val[j] != val[i])
+              )
+            ) {
+              stop("Conflicting ", kind, " ", by, " for ", key[i])
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+publish_index <- function(x, cs, stage) {
+  # Keep a versioned, language-neutral record layout.
+  x$first <- x$last <- x$early <- x$late <- NA_integer_
+  annual <- x$kind == "annual"
+  x$first[annual] <- as.integer(x$start[annual])
+  x$last[annual] <- as.integer(x$end[annual])
+  dated <- !annual & nzchar(x$start)
+  a <- bounds(x$start[dated])
+  b <- bounds(x$end[dated])
+  stopifnot(all(a$lo <= b$hi))
+  x$first[dated] <- a$lo
+  x$late[dated] <- a$hi
+  x$early[dated] <- b$lo
+  x$last[dated] <- b$hi
+  x$start <- x$end <- NULL
+  x <- x[order(x$kind, x$scheme, x$id, x$first, x$code, method = "radix"), ]
+  rownames(x) <- NULL
+  marker <- x[1, ]
+  marker[1, ] <- list(
+    "version",
+    nrow(cs),
+    "country.name.en",
+    "1",
+    "",
+    "",
+    NA,
+    NA,
+    NA,
+    NA
+  )
+  .directed_index <- rbind(marker, x)
+  save(
+    .directed_index,
+    file = file.path(stage, "r/R/sysdata.rda"),
+    version = 2,
+    compress = "xz"
+  )
+  path <- file.path(stage, "python/countrycode/data/_directed.csv.gz")
+  write_codes(.directed_index, path)
+  check <- read.csv(
+    path,
+    colClasses = "character",
+    na.strings = NULL,
+    encoding = "UTF-8"
+  )
+  stopifnot(
+    identical(names(check), names(.directed_index)),
+    all(mapply(
+      function(a, b) identical(ifelse(is.na(a), "", as.character(a)), b),
+      .directed_index,
+      check
+    ))
+  )
+  env <- new.env(parent = emptyenv())
+  load(file.path(stage, "r/R/sysdata.rda"), envir = env)
+  stopifnot(identical(.directed_index, env$.directed_index))
+}

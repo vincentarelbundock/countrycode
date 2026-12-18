@@ -1,0 +1,11 @@
+source,record_key,scope,year,scheme,expected_code,reason,reference
+polity4,Prussia,static,,p4n,255,Code reused for Germany,#393
+polity4,Prussia,static,,p4c,GMY,Code reused for Germany,#393
+polity5,Prussia,static,,p5n,255,Code reused for Germany,#393
+polity5,Prussia,static,,p5c,GMY,Code reused for Germany,#393
+polity4,Serbia and Montenegro,static,,p4n,347,Code reused for Yugoslavia,#393
+polity4,Serbia and Montenegro,static,,p4c,YGS,Code reused for Yugoslavia,#393
+polity5,Serbia and Montenegro,static,,p5n,347,Code reused for Yugoslavia,#393
+polity5,Serbia and Montenegro,static,,p5c,YGS,Code reused for Yugoslavia,#393
+vdem,Czechoslovakia,static,,vdem,157,Code reused for Czechia,#182
+cow,Yugoslavia,static,,cown,345,Code reused for Serbia,#393

@@ -73,3 +73,35 @@ translations. The three previous destinations absent in this release are
 - [NGA](https://geonames.nga.mil/geonames/GNSHome/reference.html) lists GENC Edition 3 Update 26. The publisher's download failed during this audit, so the data remain at Update 17. To refresh from a verified local workbook, run `GENC_XLSX=/path/to/workbook.xlsx Rscript dictionary/get_genc.R`.
 - [V-Dem](https://www.v-dem.net/release-statement-for-v16-of-the-v-dem-dataset/) is already at v16. Keep the [Polity](https://www.systemicpeace.org/polityproject.html) series and withdrawn [FIPS](https://www.nist.gov/system/files/documents/itl/October-2011-Replacement-Standards-for-Withdrawn-FIPS-on-Geographic-Codes.pdf) codes as historical series.
 - [WVS](https://www.worldvaluessurvey.org/AJDocumentationSmpl.jsp?CndWAVE=-1&INID=&SAID=-1) has newer longitudinal documentation. A replacement for the integrated S003 mapping still needs verification. The IOC PDF was unavailable. No verified replacement was found for the manual [ICAO](https://www.icao.int/icaos-regional-presence), [aviation](https://www.eurocontrol.int/publication/eurocontrol-forecast-2026-2032) or UN procurement classifications. The 249 ISO code triples matched a [secondary list](https://github.com/wooorm/iso-3166). The official ISO names still need a separate review.
+
+## Directed conversions
+
+The [design and examples](https://github.com/vincentarelbundock/countrycode/issues/393)
+describe the Soviet Union pilot. The files under `mappings/` are build inputs.
+Their internal keys can change. Keep those keys out of converted values,
+user decision files and published datasets.
+
+1. Register new source labels in `source_entities.csv`. Check identity against
+   the source. Use `entities.csv` for a distinct entity even if only one
+   source recognizes it. Use ISO 3166-1 where available, then ISO 3166-3 for
+   former entities, then a unique four-letter extension beginning with X.
+   The public row may be empty. A combined row can have a legacy link.
+2. Review source splits in `source_assignments.csv` and public filtering in
+   `exclusions.csv`. Annual observations come from the unextended snapshots.
+   Keep the original Gleditsch–Ward endpoints in `gw-intervals.csv`.
+   Entity lifetimes in `entity_periods.csv` are independent of source cutoffs.
+3. Review types and origin support in `schemes.csv`, runtime patterns in
+   `aliases.csv`, directional additions or replacements in `codes.csv` and
+   disputed exact inputs in `ambiguities.csv`. Decode accepts an input.
+   Encode supplies an output. An input alias can be decode-only.
+4. Use `decisions.csv` for shared codes (`share`), legacy borrowing
+   (`reconcile`) or suppressed results (`missing`). Review new CLDR fields
+   covered by `@cldr`. Individual fields take precedence. The default scope
+   is static. For a period supply both endpoints as YYYY, YYYY-MM or
+   YYYY-MM-DD, preserving each source's precision. Reserve timeless rules
+   for invariant assignments.
+5. Run `make dictionary`. Review the local reports in `build/`. Use
+   `sources.csv` to trace observations, `exceptions.csv` and `exclusions.csv`
+   to inspect rules, and `decisions.csv` to compare the baseline and modes.
+   These audit files are separate from user overrides. Run both test suites
+   before committing the private indexes together.

@@ -1,0 +1,153 @@
+import csv
+from datetime import date, datetime
+
+import pytest
+from fixture_data import read_fixture
+
+from countrycode import countrycode, countryname
+from countrycode._directed import Interval, window, winner
+
+cases = read_fixture("directed-mappings.yaml")
+
+
+@pytest.mark.parametrize("source,origin,destination,legacy,strict", cases["static"])
+def test_static(source, origin, destination, legacy, strict):
+    for mode, expected in [("legacy", legacy), ("strict", strict)]:
+        assert (
+            countrycode(source, origin, destination, mode=mode, warn=False) == expected
+        )
+
+
+@pytest.mark.parametrize("year,source,origin,destination,expected", cases["annual"])
+def test_annual(year, source, origin, destination, expected):
+    for mode in ("legacy", "strict"):
+        assert (
+            countrycode(source, origin, destination, mode=mode, date=year, warn=False)
+            == expected
+        )
+
+
+def test_identity():
+    assert countryname("USSR", "p4c") == "USR"
+    with pytest.raises(ValueError):
+        countrycode("CAN", "ccid", "iso3c")
+    with pytest.raises(KeyError):
+        countrycode("CAN", "iso3c", "ccid")
+    with pytest.raises(ValueError):
+        countrycode("CAN", "iso3c", "p4c", mode="bad")
+    with pytest.raises(ValueError):
+        countrycode("CAN", "iso3c", "p4c", origin_regex=True, date=1980)
+    with pytest.raises(ValueError):
+        countrycode(
+            "CAN",
+            "iso3c",
+            "p4c",
+            custom_dict={"iso3c": ["CAN"], "p4c": ["CAN"]},
+            mode="strict",
+        )
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [True, 1980.5, 1980.0, 0, 10000, "1980", datetime(1980, 1, 1), [1980, 1981]],
+)
+def test_validation(invalid):
+    with pytest.raises((ValueError, TypeError)):
+        countrycode("RUS", "cowc", "p4c", date=invalid)
+
+
+def test_precision_and_order():
+    assert countrycode(
+        ("RUS",) * 4, "cowc", "p4c", date=[1980, 2000, 1980, None], warn=False
+    ) == ("USR", "RUS", "USR", None)
+    assert countrycode(
+        ["GDR", "GDR"],
+        "gwc",
+        "gwn",
+        date=[date(1990, 10, 2), date(1990, 10, 3)],
+        warn=False,
+    ) == [265, None]
+    assert countrycode("RUS", "cowc", "p4c", date=date(1980, 1, 1), warn=False) is None
+    with pytest.raises(ValueError):
+        countrycode(["RUS"] * 2, "cowc", "p4c", date=[1990, date(1990, 10, 2)])
+
+
+def test_distinct_days():
+    w = window(1980)
+
+    def span(code, start, end):
+        return Interval(
+            code,
+            "period",
+            w.start + start - 1,
+            w.start + start - 1,
+            w.start + end - 1,
+            w.start + end - 1,
+        )
+
+    def best(*spans):
+        return winner(spans, w, (w.days, w.days))
+
+    assert best(span("A", 1, 182), span("B", 183, 366))[0] == "B"
+    assert best(span("A", 1, 183), span("B", 184, 366)) == (None, None)
+    assert (
+        best(
+            span("A", 1, 70),
+            span("B", 71, 190),
+            span("B", 71, 190),
+            span("C", 191, 290),
+            span("A", 291, 360),
+        )[0]
+        == "A"
+    )
+    partial = Interval("A", "period", 0, 0, w.start + 60, w.start + 90)
+    assert winner([partial], w, (1 << 74, 1 << 74)) == (None, None)
+    assert winner([partial], w, (1 << 32, 1 << 32))[0] == "A"
+    assert winner([partial], w, (1 << 91, 1 << 91)) == (None, (0, 0))
+
+
+def test_override_before_fallback(tmp_path):
+    path = tmp_path / "decisions.csv"
+    x = ["USSR", "Russia", "USSR", 'Unknown, "X"', "", None]
+    dest = ["iso3c", "p4c"]
+    expected = countrycode(x, "country.name", dest, warn=False, decisions=path)
+    with path.open(encoding="utf8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 10
+    assert "ccid" not in rows[0]
+    assert rows[0]["method"] == "reconcile"
+    assert rows[0]["lossy"] == "TRUE"
+    assert (
+        countrycode(x, "country.name", dest, warn=False, custom_match=path) == expected
+    )
+    rows[0]["override"] = "<NA>"
+    rows[1]["output"] = "BAD"
+    with path.open("w", encoding="utf8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    assert countrycode(x, "country.name", dest, warn=False, custom_match=path)[:2] == [
+        "USR",
+        "RUS",
+    ]
+    with pytest.raises(ValueError):
+        countrycode(x, "country.name", dest, custom_match=path, decisions=path)
+
+
+def test_csv_date_keys(tmp_path):
+    path = tmp_path / "decisions.csv"
+    x = ["RUS", "RUS"]
+    countrycode(x, "cowc", "p4c", date=[1980, 2000], decisions=path)
+    lines = path.read_text().splitlines()
+    lines[1] += "<NA>"
+    path.write_text("\n".join(lines))
+    with pytest.warns(UserWarning, match="not matched"):
+        assert countrycode(x, "cowc", "p4c", date=[2000, 1980], custom_match=path) == [
+            "RUS",
+            None,
+        ]
+    with pytest.raises(ValueError, match="precision"):
+        countrycode("RUS", "cowc", "p4c", date=date(1980, 1, 1), custom_match=path)
+    path.write_text("\n".join([*lines, lines[1]]))
+    with pytest.raises(ValueError, match="Duplicate"):
+        countrycode("RUS", "cowc", "p4c", date=1980, custom_match=path)

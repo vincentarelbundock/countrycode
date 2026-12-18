@@ -2,6 +2,15 @@
 
 ## Development
 
+* `countrycode()` now distinguishes the Soviet Union from Russia. Soviet
+  names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
+  Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate
+  historical assignments using available years or days.
+* Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
+  `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
+  and pass an edited CSV to `custom_match` to override individual results.
+  The public cross-section and panel are unchanged.
+
 * Update Correlates of War through 2024 and Gleditsch–Ward through 2020.
   CoW numeric code 345 now identifies Serbia in the cross-section. The panel
   retains Yugoslavia (YUG) through 2005 and Serbia (SRB) from 2006.

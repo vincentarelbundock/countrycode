@@ -8,6 +8,7 @@ telephone <- read.csv(
   colClasses = c("character", "numeric")
 )
 names(telephone)[names(telephone) == "country.name"] <- "country"
+telephone_source <- telephone
 telephone$country <- sub("^Cura.*", "Curacao", telephone$country)
 aliases <- c(
   "Diego Garcia" = "British Indian Ocean Territory",

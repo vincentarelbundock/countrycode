@@ -1,0 +1,192 @@
+fixtures <- read_shared_fixture("directed-mappings.yaml")
+test_that("directed conversions agree with shared cases in both modes", {
+  for (policy in c("legacy", "strict")) {
+    for (z in fixtures$static) {
+      value <- countrycode(
+        z[[1]],
+        z[[2]],
+        unlist(z[[3]]),
+        mode = policy,
+        warn = FALSE
+      )
+      expected <- z[[if (policy == "legacy") 4 else 5]]
+      if (is.null(expected)) {
+        expect_true(is.na(value))
+      } else {
+        expect_equal(value, expected)
+      }
+    }
+    for (z in fixtures$annual) {
+      value <- countrycode(
+        z[[2]],
+        z[[3]],
+        z[[4]],
+        date = z[[1]],
+        mode = policy,
+        warn = FALSE
+      )
+      if (is.null(z[[5]])) {
+        expect_true(is.na(value))
+      } else {
+        expect_equal(value, z[[5]])
+      }
+    }
+  }
+  expect_identical(countryname("USSR", "p4c"), "USR")
+  expect_error(countrycode("CAN", "iso3c", "ccid"))
+  expect_error(countrycode("CAN", "ccid", "iso3c"))
+})
+
+test_that("date precision, positions and source boundaries", {
+  years <- c(1980, 2000, 1980, NA)
+  expect_equal(
+    countrycode(rep("RUS", 4), "cowc", "p4c", date = years, warn = FALSE),
+    c("USR", "RUS", "USR", NA)
+  )
+  expect_equal(
+    countrycode(
+      c("GDR", "GDR"),
+      "gwc",
+      "gwn",
+      date = as.Date(c("1990-10-02", "1990-10-03")),
+      warn = FALSE
+    ),
+    c(265, NA)
+  )
+  expect_true(is.na(countrycode(
+    "RUS",
+    "cowc",
+    "p4c",
+    date = as.Date("1980-07-01"),
+    warn = FALSE
+  )))
+  for (d in list(TRUE, 1980.5, 0, 10000, "1990", Sys.time(), 1:2)) {
+    expect_error(countrycode("GDR", "gwc", "gwn", date = d))
+  }
+  expect_error(countrycode("GDR", "gwc", "gwn", mode = "bad"))
+  expect_error(countrycode(
+    "GDR",
+    "gwc",
+    "gwn",
+    mode = "strict",
+    origin_regex = TRUE
+  ))
+  expect_error(countrycode(
+    "GDR",
+    "gwc",
+    "gwn",
+    date = 1990,
+    custom_dict = codelist
+  ))
+})
+
+test_that("annual winner counts distinct days and retains uncertainty", {
+  resolve <- function(year, start, end, value) {
+    days <- window_days(as.character(year))
+    d <- data.frame(
+      first = days[start],
+      last = days[end],
+      late = days[start],
+      early = days[end],
+      value = value,
+      kind = "period",
+      stringsAsFactors = FALSE
+    )
+    day_winner(d, as.character(year), days)
+  }
+  expect_equal(resolve(1980, c(1, 183), c(182, 366), c("A", "B"))$value, "B")
+  expect_true(resolve(1980, c(1, 184), c(183, 366), c("A", "B"))$ambiguous)
+  expect_equal(
+    resolve(
+      1981,
+      c(1, 71, 191, 291, 71),
+      c(70, 190, 290, 360, 190),
+      c("A", "B", "C", "A", "B")
+    )$value,
+    "A"
+  )
+  days <- window_days("1982")
+  d <- data.frame(
+    first = 0,
+    late = 0,
+    early = days[60],
+    last = days[90],
+    value = "A",
+    kind = "period",
+    stringsAsFactors = FALSE
+  )
+  expect_true(day_winner(d, "1982-03-15", days[74])$ambiguous)
+  expect_equal(day_winner(d, "1982-02-01", days[32])$value, "A")
+  expect_null(day_winner(d, "1982-04-01", days[91])$value)
+})
+
+test_that("decision files preserve inputs, methods and per-date overrides", {
+  f <- tempfile()
+  x <- c("USSR", "Russia", "USSR", "Unknown, \"X\"", "", NA_character_)
+  out <- countrycode(
+    x,
+    "country.name",
+    c("iso3c", "p4c"),
+    decisions = f,
+    warn = FALSE
+  )
+  rows <- read.csv(f, colClasses = "character", na.strings = NULL)
+  expect_equal(nrow(rows), 10L)
+  expect_false("ccid" %in% names(rows))
+  expect_equal(rows$method[1], "reconcile")
+  expect_equal(rows$lossy[1], "TRUE")
+  expect_equal(
+    countrycode(
+      x,
+      "country.name",
+      c("iso3c", "p4c"),
+      custom_match = f,
+      warn = FALSE
+    ),
+    out
+  )
+  rows$override[1] <- "<NA>"
+  rows$output[2] <- "BAD"
+  write.csv(rows, f, row.names = FALSE)
+  expect_equal(
+    countrycode(
+      x,
+      "country.name",
+      c("iso3c", "p4c"),
+      custom_match = f,
+      warn = FALSE
+    )[1:2],
+    c("USR", "RUS")
+  )
+  expect_error(countrycode(
+    x,
+    "country.name",
+    "iso3c",
+    custom_match = f,
+    decisions = f
+  ))
+  years <- c(1980, 2000)
+  countrycode(rep("RUS", 2), "cowc", "p4c", date = years, decisions = f)
+  rows <- read.csv(f, colClasses = "character", na.strings = NULL)
+  rows$override[1] <- "<NA>"
+  write.csv(rows, f, row.names = FALSE)
+  expect_silent(
+    out <- countrycode(
+      rep("RUS", 2),
+      "cowc",
+      "p4c",
+      date = rev(years),
+      custom_match = f
+    )
+  )
+  expect_identical(out, c("RUS", NA_character_))
+  expect_error(countrycode(
+    "RUS",
+    "cowc",
+    "p4c",
+    date = as.Date("1980-01-01"),
+    custom_match = f
+  ))
+  write.csv(rbind(rows, rows), f, row.names = FALSE)
+  expect_error(countrycode("RUS", "cowc", "p4c", date = 1980, custom_match = f))
+})

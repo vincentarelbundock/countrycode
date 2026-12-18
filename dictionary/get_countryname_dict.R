@@ -21,7 +21,10 @@ ambiguous <- c(
 )
 ambiguous <- clean_string(ambiguous)
 
-load("r/data/codelist.rda")
+if (!exists("stage", inherits = FALSE)) {
+  stage <- "."
+}
+load(file.path(stage, "r/data/codelist.rda"))
 x <- as.data.frame(codelist)
 columns <- grep("name", names(x), value = TRUE)
 columns <- columns[!grepl("region|regex|^country.name.en$", columns)]
@@ -29,7 +32,17 @@ columns <- columns[!grepl("region|regex|^country.name.en$", columns)]
 country <- clean_string(x$country.name.en)
 keep <- !country %in% c("Micronesia", "Saint Martin")
 dat <- data.frame(
-  countryname = rep(english_name(country[keep]), each = length(columns)),
+  countryname = rep(
+    countrycode(
+      country[keep],
+      "country.name.en.regex",
+      "country.name.en",
+      origin_regex = TRUE,
+      custom_dict = x,
+      warn = FALSE
+    ),
+    each = length(columns)
+  ),
   alternative = clean_string(as.vector(t(as.matrix(x[keep, columns]))))
 )
 dat <- subset(
@@ -58,7 +71,7 @@ names(countryname_dict) <- c("country.name.en", "country.name.alt")
 rownames(countryname_dict) <- NULL
 save(
   countryname_dict,
-  file = "r/data/countryname_dict.rda",
+  file = file.path(stage, "r/data/countryname_dict.rda"),
   compress = "xz",
   version = 2
 )
