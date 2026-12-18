@@ -4437,6 +4437,7 @@ p5n,p5c,country,year
 816,DRV,Vietnam North,1973
 816,DRV,Vietnam North,1974
 816,DRV,Vietnam North,1975
+816,DRV,Vietnam North,1976
 130,ECU,Ecuador,1830
 130,ECU,Ecuador,1831
 130,ECU,Ecuador,1832
@@ -4986,6 +4987,7 @@ p5n,p5c,country,year
 530,ETH,Ethiopia,1991
 530,ETH,Ethiopia,1992
 530,ETH,Ethiopia,1993
+529,ETI,Ethiopia,1993
 529,ETI,Ethiopia,1994
 529,ETI,Ethiopia,1995
 529,ETI,Ethiopia,1996
@@ -5522,6 +5524,7 @@ p5n,p5c,country,year
 99,GCL,Gran Colombia,1829
 99,GCL,Gran Colombia,1830
 99,GCL,Gran Colombia,1831
+99,GCL,Gran Colombia,1832
 265,GDR,Germany East,1945
 265,GDR,Germany East,1946
 265,GDR,Germany East,1947
@@ -5568,6 +5571,7 @@ p5n,p5c,country,year
 265,GDR,Germany East,1988
 265,GDR,Germany East,1989
 265,GDR,Germany East,1990
+260,GFR,Germany West,1945
 260,GFR,Germany West,1946
 260,GFR,Germany West,1947
 260,GFR,Germany West,1948
@@ -5612,6 +5616,7 @@ p5n,p5c,country,year
 260,GFR,Germany West,1987
 260,GFR,Germany West,1988
 260,GFR,Germany West,1989
+260,GFR,Germany West,1990
 452,GHA,Ghana,1960
 452,GHA,Ghana,1961
 452,GHA,Ghana,1962
@@ -13596,6 +13601,7 @@ p5n,p5c,country,year
 324,SAR,Sardinia,1858
 324,SAR,Sardinia,1859
 324,SAR,Sardinia,1860
+324,SAR,Sardinia,1861
 670,SAU,Saudi Arabia,1926
 670,SAU,Saudi Arabia,1927
 670,SAU,Saudi Arabia,1928
@@ -13755,6 +13761,7 @@ p5n,p5c,country,year
 269,SAX,Saxony,1869
 269,SAX,Saxony,1870
 269,SAX,Saxony,1871
+626,SDN,Sudan-North,2011
 626,SDN,Sudan-North,2012
 626,SDN,Sudan-North,2013
 626,SDN,Sudan-North,2014
@@ -16798,6 +16805,7 @@ p5n,p5c,country,year
 2,USA,United States,2018
 2,USA,United States,2019
 2,USA,United States,2020
+364,USR,USSR,1922
 364,USR,USSR,1923
 364,USR,USSR,1924
 364,USR,USSR,1925
@@ -17301,6 +17309,7 @@ p5n,p5c,country,year
 679,YEM,Yemen,2016
 679,YEM,Yemen,2017
 679,YEM,Yemen,2018
+347,YGS,Yugoslavia,1991
 347,YGS,Yugoslavia,1992
 347,YGS,Yugoslavia,1993
 347,YGS,Yugoslavia,1994

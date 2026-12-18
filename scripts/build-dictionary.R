@@ -79,7 +79,7 @@ for (name in setdiff(names(pan), c(key, "year"))) {
 exclusions <- mapping("exclusions")
 for (i in seq_len(nrow(exclusions))) {
   rule <- exclusions[i, ]
-  if (rule$scope == "panel") {
+  if (rule$scope != "static") {
     next
   }
   stopifnot(rule$scope == "static", rule$scheme %in% names(raw[[rule$source]]))

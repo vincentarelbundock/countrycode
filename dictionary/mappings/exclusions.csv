@@ -9,3 +9,22 @@ polity5,Serbia and Montenegro,static,,p5n,347,Code reused for Yugoslavia,#393
 polity5,Serbia and Montenegro,static,,p5c,YGS,Code reused for Yugoslavia,#393
 vdem,Czechoslovakia,static,,vdem,157,Code reused for Czechia,#182
 cow,Yugoslavia,static,,cown,345,Code reused for Serbia,#393
+polity4,Vietnam North,panel,1976,p4c,DRV,Overlapping public row in transition year,#394
+polity4,Ethiopia,panel_alias,1993,p4c,ETI,Secondary input code for the same entity in a transition year,#394
+polity4,Gran Colombia,panel,1832,p4c,GCL,Overlapping public row in transition year,#394
+polity4,Germany West,panel,1945,p4c,GFR,Overlapping public row in transition year,#394
+polity4,Germany West,panel,1990,p4c,GFR,Overlapping public row in transition year,#394
+polity4,Sardinia,panel,1861,p4c,SAR,Overlapping public row in transition year,#394
+polity4,Sudan-North,panel_alias,2011,p4c,SDN,Secondary input code for the same entity in a transition year,#394
+polity4,USSR,panel,1922,p4c,USR,Overlapping public row in transition year,#394
+polity4,Yugoslavia,panel_alias,1991,p4c,YGS,Secondary input code for the same entity in a transition year,#394
+polity5,Vietnam North,panel,1976,p5c,DRV,Overlapping public row in transition year,#394
+polity5,Ethiopia,panel_alias,1993,p5c,ETI,Secondary input code for the same entity in a transition year,#394
+polity5,Gran Colombia,panel,1832,p5c,GCL,Overlapping public row in transition year,#394
+polity5,Germany West,panel,1945,p5c,GFR,Overlapping public row in transition year,#394
+polity5,Germany West,panel,1990,p5c,GFR,Overlapping public row in transition year,#394
+polity5,Sardinia,panel,1861,p5c,SAR,Overlapping public row in transition year,#394
+polity5,Sudan-North,panel_alias,2011,p5c,SDN,Secondary input code for the same entity in a transition year,#394
+polity5,USSR,panel,1922,p5c,USR,Overlapping public row in transition year,#394
+polity5,Yugoslavia,panel_alias,1991,p5c,YGS,Secondary input code for the same entity in a transition year,#394
+cow,German Federal Republic,panel,1990,cowc,GFR,Overlapping public row in transition year,#394

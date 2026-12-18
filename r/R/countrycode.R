@@ -394,6 +394,7 @@ countrycode <- function(
       result$value <- result$value[pos]
       result$ambiguous <- result$ambiguous[pos]
       result$choices <- input[take]
+      result$positions <- pos
     }
     if (length(destination) > 1L && !anyNA(out)) {
       next
@@ -475,6 +476,9 @@ countrycode_convert <- function(
     }
     if (warn && any(result$ambiguous & !explicit)) {
       for (k in names(result$conflicts)) {
+        if (!any(result$positions == as.integer(k) & !explicit)) {
+          next
+        }
         value <- result$choices[as.integer(k)]
         destination_list[[value]] <- c(value, result$conflicts[[k]])
       }

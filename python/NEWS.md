@@ -14,6 +14,10 @@
   Germany and North Vietnam from their successors. Decision files check
   English names by converting them back at the same date. Unmatched signed
   and fractional numbers can be corrected in a decision file.
+* Preserve CoW and Polity transition-year observations for dated lookups,
+  including West Germany in 1990 and the Soviet Union in 1922. Link
+  Prussia, unified Yemen, West Germany and North Vietnam across sources
+  during shared coverage.
 * Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
   `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
   and pass an edited CSV to `custom_match` to override individual results.

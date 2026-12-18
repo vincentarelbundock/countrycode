@@ -265,3 +265,36 @@ def test_sharing_keeps_direct_evidence_in_target_gaps():
     for mode in ("strict", "legacy"):
         r = index.timed(0, "ioc", mode, w, (w.days, w.days))
         assert (r.value, r.method) == ("TST", "direct")
+
+
+def test_yemen_boundary():
+    assert countrycode(
+        ["YEM"] * 2, "gwc", "country.name", date=[date(1990, 5, 21), date(1990, 5, 22)]
+    ) == ["Yemen Arab Republic", "Yemen"]
+
+
+def test_typed_reverse_and_embedded_carriage_return(tmp_path):
+    path = tmp_path / "report.csv"
+    assert countrycode("AFG", "iso3c", "genc3n", decisions=path) == 4
+    with path.open(encoding="utf-8", newline="") as stream:
+        row = next(csv.DictReader(stream))
+    assert (row["output"], row["lossy"]) == ("004", "TRUE")
+    x = ["a\rb", "a\nb", "a\r\nb", "CAN"]
+    result = countrycode(x, "iso3c", "iso2c", decisions=path, warn=False)
+    with path.open(encoding="utf-8", newline="") as stream:
+        assert [r["input"] for r in csv.DictReader(stream)] == x
+    assert countrycode(x, "iso3c", "iso2c", custom_match=path, warn=False) == result
+
+
+def test_static_decoder_swap():
+    from countrycode import codelist
+    from countrycode._directed import Index
+
+    idx = Index(codelist)
+    idx.changes["ioc"] = [
+        ("decode", "b", 0),
+        ("decode", "a", 1),
+        ("remove", "a", 0),
+        ("remove", "b", 1),
+    ]
+    assert idx.exact("ioc", {"a": [0], "b": [1]}) == {"a": [1], "b": [0]}

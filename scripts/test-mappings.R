@@ -153,11 +153,50 @@ stopifnot(
   all(borrow$reverse == "USA"),
   all(borrow$lossy == "TRUE")
 )
+# Static corrections replace the direct encoder, retaining the evidence.
+append_rule(
+  "codes",
+  "XTST,iso3c,CAN,TRUE,TRUE,iso,Private code,add,,,,,static,,"
+)
+append_rule(
+  "decisions",
+  "XTST,iso3c,share,CAN,Confirm private value,#394,static,,"
+)
+append_rule("decisions", "XTST,ioc,missing,,Block private value,#394,static,,")
+append_rule(
+  "codes",
+  "CAN,iso2c,US,TRUE,TRUE,iso,Swap CA,replace,iso,CA,TRUE,TRUE,static,,"
+)
+append_rule(
+  "codes",
+  "USA,iso2c,CA,TRUE,TRUE,iso,Swap US,replace,iso,US,TRUE,TRUE,static,,"
+)
+compile_mappings(cs, raw, stage)
+source("r/R/directed.R")
+load(file.path(stage, "r/R/sysdata.rda"))
+idx <- mapping_index(cs)
+islands <- idx$encode$country.name.en$id[
+  idx$encode$country.name.en$code == "Test Islands"
+]
+stopifnot(
+  length(islands) == 1L,
+  lookup("US", "iso2c", "iso3c") == "CAN",
+  lookup("CA", "iso2c", "iso3c") == "USA",
+  lookup("CAN", "iso3c", "country.name.en") == "Canada",
+  static_column(cs, "iso3c", idx, TRUE)[islands] == "CAN",
+  is.na(lookup("ZZZ", "ioc", "country.name.en")),
+  is.na(static_column(cs, "ioc", idx, FALSE)[islands]),
+  any(grepl("suppressed_encode", readLines(file.path(stage, "exceptions.csv"))))
+)
 # Same code, but entirely disjoint evidence inside one policy window.
 overlap <- mapping("codes")
 overlap$end[overlap$reason == "Direct"] <- "1980-12-31"
 write_codes(overlap, "dictionary/mappings/codes.csv")
-stopifnot(failed(compile_mappings(cs, raw, stage)))
+failure <- try(compile_mappings(cs, raw, stage), silent = TRUE)
+stopifnot(
+  inherits(failure, "try-error"),
+  grepl("Conflicting dated policy", failure)
+)
 write_codes(codes, "dictionary/mappings/codes.csv")
 write_codes(policy, "dictionary/mappings/decisions.csv")
 append_rule(

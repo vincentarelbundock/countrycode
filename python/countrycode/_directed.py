@@ -237,10 +237,11 @@ class Index:
 
     def exact(self, field, base):
         lookup = base.copy()
-        for kind, key, row in self.changes[field]:
+        for kind, key, _ in self.changes[field]:
             if kind == "remove":
                 lookup.pop(key, None)
-            else:
+        for kind, key, row in self.changes[field]:
+            if kind == "decode":
                 lookup[key] = [row]
         return lookup
 
@@ -390,9 +391,11 @@ class Index:
             or dest.startswith("country.")
         ):
             return ""
-        key = normalize(r.value)
+        # Reverse the public result, preserving the source spelling only in the CSV.
+        value = coerce_numeric(r.value)
+        key = normalize(value)
         if w:
-            rows, _ = self.candidates(r.value, dest, None, {}, w, mode)
+            rows, _ = self.candidates(value, dest, None, {}, w, mode)
         else:
             rows = self.exact(
                 dest,
@@ -617,6 +620,6 @@ def read_overrides(path, origin, destinations, table, precision):
 
 def write_decisions(path, records):
     with open(path, "w", encoding="utf8", newline="") as stream:
-        writer = csv.writer(stream, lineterminator="\n")
+        writer = csv.writer(stream)
         writer.writerow(_FIELDS)
         writer.writerows(records.values())

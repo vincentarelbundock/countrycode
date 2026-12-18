@@ -107,26 +107,39 @@ source_keys <- function(inventory, source, label) {
   part$ccid[k]
 }
 
+# Select the exact observation even if multiple codes share a label and year.
+panel_record <- function(x, a) {
+  stopifnot(a$scheme %in% names(x))
+  j <- which(
+    x$country == a$record_key &
+      x$year == as.integer(a$year) &
+      x[[a$scheme]] == a$expected_code
+  )
+  stopifnot(length(j) == 1)
+  j
+}
+
 public_sources <- function(sources) {
   reg <- mapping("entities")
   inventory <- mapping("source_entities")
   exclusions <- mapping("exclusions")
   stopifnot(
-    all(exclusions$scope %in% c("static", "panel")),
+    all(exclusions$scope %in% c("static", "panel", "panel_alias")),
     all(exclusions$source %in% names(sources))
   )
   for (s in names(sources)) {
     x <- sources[[s]]
     key <- source_keys(inventory, s, x$country)
-    for (i in which(exclusions$scope == "panel" & exclusions$source == s)) {
-      a <- exclusions[i, ]
-      j <- which(x$country == a$record_key & x$year == as.integer(a$year))
-      stopifnot(
-        length(j) == 1,
-        a$scheme %in% names(x),
-        x[[a$scheme]][j] == a$expected_code
+    rules <- which(exclusions$scope != "static" & exclusions$source == s)
+    if (length(rules)) {
+      omit <- vapply(
+        rules,
+        function(i) panel_record(x, exclusions[i, ]),
+        integer(1)
       )
-      x[[a$scheme]][j] <- NA
+      stopifnot(!anyDuplicated(omit))
+      x <- x[-omit, , drop = FALSE]
+      key <- key[-omit]
     }
     id <- match(key, reg$ccid)
     stopifnot(!anyNA(id))
@@ -259,6 +272,7 @@ compile_mappings <- function(cs, raw, stage) {
     idx(source_keys(inventory, source, label))
   }
   # Original snapshots only. Never use the extended public panel as evidence.
+  exclusions <- mapping("exclusions")
   observed <- list()
   audit <- list()
   gw_rules <- assignments[assignments$source == "gw", ]
@@ -327,6 +341,28 @@ compile_mappings <- function(cs, raw, stage) {
       year = x$year,
       id = x$id
     )
+    # When the source lists two codes for one entity in the same year,
+    # retain the secondary code as an input and keep the reviewed output.
+    for (i in which(
+      exclusions$scope == "panel_alias" & exclusions$source == s
+    )) {
+      a <- exclusions[i, ]
+      j <- panel_record(x, a)
+      stopifnot(sum(x$id == x$id[j] & x$year == x$year[j]) == 2L)
+      for (k in intersect(fields, exact)) {
+        emit(
+          "annual",
+          x$id[j],
+          k,
+          x[[k]][j],
+          "decode",
+          a$reason,
+          x$year[j],
+          x$year[j]
+        )
+      }
+      x <- x[-j, , drop = FALSE]
+    }
     if (length(fields)) observed[[s]] <- annual_runs(x, fields)
   }
 
@@ -520,6 +556,8 @@ compile_mappings <- function(cs, raw, stage) {
   stopifnot(all(is.na(t) == (policies$action == "missing")))
   compiled <- do.call(rbind, records$rows)
   direct <- compiled[compiled$kind == "encode", ]
+  unique_keys(direct, c("id", "scheme"))
+  suppressed <- rep(FALSE, nrow(compiled))
   timed <- compiled[
     compiled$kind %in%
       c("period", "annual", "timeless") &
@@ -579,9 +617,6 @@ compile_mappings <- function(cs, raw, stage) {
     }
     value <- get_cell(j, k)
     if (a$action == "missing") {
-      if (!is.na(value) && k %in% exact) {
-        emit("remove", j, k, value)
-      }
       result <- NA_character_
     } else {
       result <- get_cell(t[i], k)
@@ -595,6 +630,15 @@ compile_mappings <- function(cs, raw, stage) {
         stop("Conflicting policy for ", k)
       }
     }
+    same <- compiled$id == j & compiled$scheme == k
+    suppressed <- suppressed | (same & compiled$kind == "encode")
+    if (a$action %in% c("missing", "share") && !is.na(value) && k %in% exact) {
+      suppressed <- suppressed |
+        (same & compiled$kind == "decode" & compiled$code == value)
+      if (j <= n && !is.na(cs[[k]][j]) && cs[[k]][j] == value) {
+        emit("remove", j, k, value)
+      }
+    }
     emit(
       "encode",
       j,
@@ -605,9 +649,13 @@ compile_mappings <- function(cs, raw, stage) {
     )
   }
   records <- do.call(rbind, records$rows)
+  # Apply policies once. Preserve the replaced sparse evidence in the audit.
+  records <- records[
+    !c(suppressed, rep(FALSE, nrow(records) - length(suppressed))),
+  ]
   verify_indexes(records, cs, exact)
   publish_index(records, cs, stage)
-  write_reports(records, reg, cs, exact, stage)
+  write_reports(records, reg, cs, exact, stage, compiled[suppressed, ])
   write_codes(mapping("exclusions"), file.path(stage, "exclusions.csv"))
 }
 
@@ -677,9 +725,12 @@ audit_ranges <- function(d, x) {
   rbind(d[-split, ], do.call(rbind, parts))
 }
 
-write_reports <- function(records, reg, cs, exact, stage) {
+write_reports <- function(records, reg, cs, exact, stage, suppressed) {
   # The crosswalk in sources.csv links annual ranges back to individual observations.
-  x <- records
+  if (nrow(suppressed)) {
+    suppressed$kind <- paste0("suppressed_", suppressed$kind)
+  }
+  x <- rbind(records, suppressed)
   x$ccid <- reg$ccid[x$id]
   link <- x$kind %in% c("parent", "policy")
   x$code[link] <- reg$ccid[as.integer(x$code[link])]

@@ -345,3 +345,35 @@ test_that("sharing keeps direct evidence in target gaps", {
     expect_identical(result$method, "direct")
   }
 })
+
+test_that("unified Yemen follows the final GW YPR day", {
+  expect_equal(
+    countrycode(
+      c("YEM", "YEM"),
+      "gwc",
+      "country.name",
+      date = as.Date(c("1990-05-21", "1990-05-22"))
+    ),
+    c("Yemen Arab Republic", "Yemen")
+  )
+})
+
+test_that("CSV corrections suppress only the corresponding ambiguity", {
+  path <- tempfile()
+  x <- c("Canada Germany", "France China")
+  countrycode(x, "country.name", "iso3c", decisions = path, warn = FALSE)
+  data <- read.csv(path, colClasses = "character", na.strings = NULL)
+  data$override[1] <- "CAN"
+  write.csv(data, path, row.names = FALSE)
+  messages <- new.env(parent = emptyenv())
+  out <- withCallingHandlers(
+    countrycode(x, "country.name", "iso3c", custom_match = path),
+    warning = function(w) {
+      messages$all <- c(messages$all, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_equal(out, c("CAN", NA))
+  expect_true(any(grepl("France China", messages$all)))
+  expect_false(any(grepl("Canada Germany", messages$all)))
+})

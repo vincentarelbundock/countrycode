@@ -4314,6 +4314,7 @@ p4n,p4c,p4.name,year,country
 816,DRV,Vietnam North,1973,Vietnam North
 816,DRV,Vietnam North,1974,Vietnam North
 816,DRV,Vietnam North,1975,Vietnam North
+816,DRV,Vietnam North,1976,Vietnam North
 130,ECU,Ecuador,1830,Ecuador
 130,ECU,Ecuador,1831,Ecuador
 130,ECU,Ecuador,1832,Ecuador
@@ -4853,6 +4854,7 @@ p4n,p4c,p4.name,year,country
 530,ETH,Ethiopia,1991,Ethiopia
 530,ETH,Ethiopia,1992,Ethiopia
 530,ETH,Ethiopia,1993,Ethiopia
+529,ETI,Ethiopia,1993,Ethiopia
 529,ETI,Ethiopia,1994,Ethiopia
 529,ETI,Ethiopia,1995,Ethiopia
 529,ETI,Ethiopia,1996,Ethiopia
@@ -5368,6 +5370,7 @@ p4n,p4c,p4.name,year,country
 99,GCL,Gran Colombia,1829,Gran Colombia
 99,GCL,Gran Colombia,1830,Gran Colombia
 99,GCL,Gran Colombia,1831,Gran Colombia
+99,GCL,Gran Colombia,1832,Gran Colombia
 265,GDR,Germany East,1945,Germany East
 265,GDR,Germany East,1946,Germany East
 265,GDR,Germany East,1947,Germany East
@@ -5414,6 +5417,7 @@ p4n,p4c,p4.name,year,country
 265,GDR,Germany East,1988,Germany East
 265,GDR,Germany East,1989,Germany East
 265,GDR,Germany East,1990,Germany East
+260,GFR,Germany West,1945,Germany West
 260,GFR,Germany West,1946,Germany West
 260,GFR,Germany West,1947,Germany West
 260,GFR,Germany West,1948,Germany West
@@ -5458,6 +5462,7 @@ p4n,p4c,p4.name,year,country
 260,GFR,Germany West,1987,Germany West
 260,GFR,Germany West,1988,Germany West
 260,GFR,Germany West,1989,Germany West
+260,GFR,Germany West,1990,Germany West
 452,GHA,Ghana,1960,Ghana
 452,GHA,Ghana,1961,Ghana
 452,GHA,Ghana,1962,Ghana
@@ -13216,6 +13221,7 @@ p4n,p4c,p4.name,year,country
 324,SAR,Sardinia,1858,Sardinia
 324,SAR,Sardinia,1859,Sardinia
 324,SAR,Sardinia,1860,Sardinia
+324,SAR,Sardinia,1861,Sardinia
 670,SAU,Saudi Arabia,1926,Saudi Arabia
 670,SAU,Saudi Arabia,1927,Saudi Arabia
 670,SAU,Saudi Arabia,1928,Saudi Arabia
@@ -13372,6 +13378,7 @@ p4n,p4c,p4.name,year,country
 269,SAX,Saxony,1869,Saxony
 269,SAX,Saxony,1870,Saxony
 269,SAX,Saxony,1871,Saxony
+626,SDN,Sudan-North,2011,Sudan-North
 626,SDN,Sudan-North,2012,Sudan-North
 626,SDN,Sudan-North,2013,Sudan-North
 626,SDN,Sudan-North,2014,Sudan-North
@@ -16296,6 +16303,7 @@ p4n,p4c,p4.name,year,country
 2,USA,United States,2013,United States
 2,USA,United States,2014,United States
 2,USA,United States,2015,United States
+364,USR,USSR,1922,USSR
 364,USR,USSR,1923,USSR
 364,USR,USSR,1924,USSR
 364,USR,USSR,1925,USSR
@@ -16787,6 +16795,7 @@ p4n,p4c,p4.name,year,country
 679,YEM,Yemen,2013,Yemen
 679,YEM,Yemen,2014,Yemen
 679,YEM,Yemen,2015,Yemen
+347,YGS,Yugoslavia,1991,Yugoslavia
 347,YGS,Yugoslavia,1992,Yugoslavia
 347,YGS,Yugoslavia,1993,Yugoslavia
 347,YGS,Yugoslavia,1994,Yugoslavia

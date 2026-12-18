@@ -119,3 +119,10 @@ copy. In the decisions report, `source_start` and `source_end` preserve the
 original bounds. The narrower start and end columns separate changes in
 coverage, policy or reverse decoding. A shared output supplements direct
 evidence during the target's coverage. Only a missing rule can block it.
+
+CoW and Polity refreshes keep all annual observations. A `panel` exclusion
+identifies a row by source, label, year and expected code and removes it
+only from the public join. Use `panel_alias` when two records describe the
+same entity in one year. Both codes decode, and the retained row supplies
+the output. The audit records sparse assignments superseded by a static
+policy as `suppressed_encode` or `suppressed_decode`.
