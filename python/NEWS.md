@@ -2,13 +2,23 @@
 
 ## Development
 
+* **Backward compatibility for undated conversions.** `countrycode()`
+  defaults to `mode = "legacy"`. The new mapping logic leaves all ten
+  public dictionary files unchanged compared with `main` at `5c70db1`.
+  We checked every populated code in all 32 exact-match origin columns,
+  plus missing inputs, against all 764 destinations. Values, result types,
+  and warning messages matched in all 5,389,256 comparisons per language.
+* We also compared 10,011 calls per language (244,107 inputs, seed 394)
+  covering multilingual names, malformed inputs, overrides, and destination
+  fallback. Only inputs involving the Soviet Union returned different
+  values. We observed no changes in error behavior.
+* When you request multiple destinations, `countrycode()` now skips
+  ambiguity warnings for inputs that a built-in destination resolves.
 * Dated English names such as Russia, Germany, Vietnam and Yemen now
   follow historical source labels. V-Dem conversions also link Prussia,
   pre-partition Korea and Gran Colombia during shared coverage.
 * `date` accepts whole-number floats, NumPy integers and datetime values.
   Missing years and timestamps in pandas columns return missing results.
-* When you request multiple destinations, `countrycode()` now skips
-  ambiguity warnings for inputs that a built-in destination resolves.
 * `countrycode()` now distinguishes the Soviet Union from Russia. Soviet
   names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
   Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate
@@ -28,7 +38,6 @@
 * Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
   `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
   and pass an edited CSV to `custom_match` to override individual results.
-  The public cross-section and panel are unchanged.
 
 * Update Correlates of War through 2024 and Gleditsch–Ward through 2020.
   CoW numeric code 345 now identifies Serbia in the cross-section. The panel
