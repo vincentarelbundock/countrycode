@@ -1,5 +1,9 @@
 iso3c:
   country.name:
+    TUR: Türkiye
+    ATF: French Southern and Antarctic Lands
+    HMD: Heard Island & McDonald Islands
+    SHN: St. Helena, Ascension & Tristan da Cunha
     CAN: Canada
     BAD: null
     usa: United States
@@ -355,7 +359,23 @@ country.name:
     Namibia: NA
   ecb:
     Namibia: NA
+  region:
+    Afghanistan: Middle East, North Africa, Afghanistan & Pakistan
+    Pakistan: Middle East, North Africa, Afghanistan & Pakistan
+    Puerto Rico: Latin America & Caribbean
+  imf:
+    Andorra: 171
+    Liechtenstein: 147
+    Puerto Rico: 359
+    Tuvalu: 869
+  telephone:
+    Kosovo: 383
+  cown:
+    Serbia: 345
+    Yugoslavia: null
   cowc:
+    Serbia: SRB
+    Yugoslavia: YUG
     Republic of Viet Nam: RVN
     Republic of VietNam: RVN
     South VietNam: RVN
@@ -389,10 +409,18 @@ iso3n:
     12: Algérie
 cctld:
   country.name:
+    .uk: United Kingdom
+    .an: null
     .de: Germany
     .us: United States
     .ca: Canada
+cown:
+  country.name:
+    345: Serbia
 cowc:
+  country.name:
+    SRB: Serbia
+    YUG: Yugoslavia
   iso2c:
     ALG: DZ
     USA: US

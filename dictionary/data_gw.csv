@@ -201,6 +201,9 @@ gwn,gwc,country,year
 2,USA,United States of America,2015
 2,USA,United States of America,2016
 2,USA,United States of America,2017
+2,USA,United States of America,2018
+2,USA,United States of America,2019
+2,USA,United States of America,2020
 20,CAN,Canada,1867
 20,CAN,Canada,1868
 20,CAN,Canada,1869
@@ -352,6 +355,9 @@ gwn,gwc,country,year
 20,CAN,Canada,2015
 20,CAN,Canada,2016
 20,CAN,Canada,2017
+20,CAN,Canada,2018
+20,CAN,Canada,2019
+20,CAN,Canada,2020
 31,BHM,Bahamas,1973
 31,BHM,Bahamas,1974
 31,BHM,Bahamas,1975
@@ -397,6 +403,9 @@ gwn,gwc,country,year
 31,BHM,Bahamas,2015
 31,BHM,Bahamas,2016
 31,BHM,Bahamas,2017
+31,BHM,Bahamas,2018
+31,BHM,Bahamas,2019
+31,BHM,Bahamas,2020
 40,CUB,Cuba,1902
 40,CUB,Cuba,1903
 40,CUB,Cuba,1904
@@ -513,6 +522,9 @@ gwn,gwc,country,year
 40,CUB,Cuba,2015
 40,CUB,Cuba,2016
 40,CUB,Cuba,2017
+40,CUB,Cuba,2018
+40,CUB,Cuba,2019
+40,CUB,Cuba,2020
 41,HAI,Haiti,1816
 41,HAI,Haiti,1817
 41,HAI,Haiti,1818
@@ -697,6 +709,9 @@ gwn,gwc,country,year
 41,HAI,Haiti,2015
 41,HAI,Haiti,2016
 41,HAI,Haiti,2017
+41,HAI,Haiti,2018
+41,HAI,Haiti,2019
+41,HAI,Haiti,2020
 42,DOM,Dominican Republic,1844
 42,DOM,Dominican Republic,1845
 42,DOM,Dominican Republic,1846
@@ -871,6 +886,9 @@ gwn,gwc,country,year
 42,DOM,Dominican Republic,2015
 42,DOM,Dominican Republic,2016
 42,DOM,Dominican Republic,2017
+42,DOM,Dominican Republic,2018
+42,DOM,Dominican Republic,2019
+42,DOM,Dominican Republic,2020
 51,JAM,Jamaica,1962
 51,JAM,Jamaica,1963
 51,JAM,Jamaica,1964
@@ -927,6 +945,9 @@ gwn,gwc,country,year
 51,JAM,Jamaica,2015
 51,JAM,Jamaica,2016
 51,JAM,Jamaica,2017
+51,JAM,Jamaica,2018
+51,JAM,Jamaica,2019
+51,JAM,Jamaica,2020
 52,TRI,Trinidad and Tobago,1962
 52,TRI,Trinidad and Tobago,1963
 52,TRI,Trinidad and Tobago,1964
@@ -983,6 +1004,9 @@ gwn,gwc,country,year
 52,TRI,Trinidad and Tobago,2015
 52,TRI,Trinidad and Tobago,2016
 52,TRI,Trinidad and Tobago,2017
+52,TRI,Trinidad and Tobago,2018
+52,TRI,Trinidad and Tobago,2019
+52,TRI,Trinidad and Tobago,2020
 53,BAR,Barbados,1966
 53,BAR,Barbados,1967
 53,BAR,Barbados,1968
@@ -1035,6 +1059,9 @@ gwn,gwc,country,year
 53,BAR,Barbados,2015
 53,BAR,Barbados,2016
 53,BAR,Barbados,2017
+53,BAR,Barbados,2018
+53,BAR,Barbados,2019
+53,BAR,Barbados,2020
 70,MEX,Mexico,1821
 70,MEX,Mexico,1822
 70,MEX,Mexico,1823
@@ -1232,6 +1259,9 @@ gwn,gwc,country,year
 70,MEX,Mexico,2015
 70,MEX,Mexico,2016
 70,MEX,Mexico,2017
+70,MEX,Mexico,2018
+70,MEX,Mexico,2019
+70,MEX,Mexico,2020
 80,BLZ,Belize,1981
 80,BLZ,Belize,1982
 80,BLZ,Belize,1983
@@ -1269,6 +1299,9 @@ gwn,gwc,country,year
 80,BLZ,Belize,2015
 80,BLZ,Belize,2016
 80,BLZ,Belize,2017
+80,BLZ,Belize,2018
+80,BLZ,Belize,2019
+80,BLZ,Belize,2020
 89,UPC,United Provinces of Central America,1823
 89,UPC,United Provinces of Central America,1824
 89,UPC,United Provinces of Central America,1825
@@ -1464,6 +1497,9 @@ gwn,gwc,country,year
 90,GUA,Guatemala,2015
 90,GUA,Guatemala,2016
 90,GUA,Guatemala,2017
+90,GUA,Guatemala,2018
+90,GUA,Guatemala,2019
+90,GUA,Guatemala,2020
 91,HON,Honduras,1840
 91,HON,Honduras,1841
 91,HON,Honduras,1842
@@ -1642,6 +1678,9 @@ gwn,gwc,country,year
 91,HON,Honduras,2015
 91,HON,Honduras,2016
 91,HON,Honduras,2017
+91,HON,Honduras,2018
+91,HON,Honduras,2019
+91,HON,Honduras,2020
 92,SAL,El Salvador,1840
 92,SAL,El Salvador,1841
 92,SAL,El Salvador,1842
@@ -1820,6 +1859,9 @@ gwn,gwc,country,year
 92,SAL,El Salvador,2015
 92,SAL,El Salvador,2016
 92,SAL,El Salvador,2017
+92,SAL,El Salvador,2018
+92,SAL,El Salvador,2019
+92,SAL,El Salvador,2020
 93,NIC,Nicaragua,1840
 93,NIC,Nicaragua,1841
 93,NIC,Nicaragua,1842
@@ -1998,6 +2040,9 @@ gwn,gwc,country,year
 93,NIC,Nicaragua,2015
 93,NIC,Nicaragua,2016
 93,NIC,Nicaragua,2017
+93,NIC,Nicaragua,2018
+93,NIC,Nicaragua,2019
+93,NIC,Nicaragua,2020
 94,COS,Costa Rica,1840
 94,COS,Costa Rica,1841
 94,COS,Costa Rica,1842
@@ -2176,6 +2221,9 @@ gwn,gwc,country,year
 94,COS,Costa Rica,2015
 94,COS,Costa Rica,2016
 94,COS,Costa Rica,2017
+94,COS,Costa Rica,2018
+94,COS,Costa Rica,2019
+94,COS,Costa Rica,2020
 95,PAN,Panama,1903
 95,PAN,Panama,1904
 95,PAN,Panama,1905
@@ -2291,6 +2339,9 @@ gwn,gwc,country,year
 95,PAN,Panama,2015
 95,PAN,Panama,2016
 95,PAN,Panama,2017
+95,PAN,Panama,2018
+95,PAN,Panama,2019
+95,PAN,Panama,2020
 99,GCL,Great Colombia,1821
 99,GCL,Great Colombia,1822
 99,GCL,Great Colombia,1823
@@ -2488,6 +2539,9 @@ gwn,gwc,country,year
 100,COL,Colombia,2015
 100,COL,Colombia,2016
 100,COL,Colombia,2017
+100,COL,Colombia,2018
+100,COL,Colombia,2019
+100,COL,Colombia,2020
 101,VEN,Venezuela,1829
 101,VEN,Venezuela,1830
 101,VEN,Venezuela,1831
@@ -2677,6 +2731,9 @@ gwn,gwc,country,year
 101,VEN,Venezuela,2015
 101,VEN,Venezuela,2016
 101,VEN,Venezuela,2017
+101,VEN,Venezuela,2018
+101,VEN,Venezuela,2019
+101,VEN,Venezuela,2020
 110,GUY,Guyana,1966
 110,GUY,Guyana,1967
 110,GUY,Guyana,1968
@@ -2729,6 +2786,9 @@ gwn,gwc,country,year
 110,GUY,Guyana,2015
 110,GUY,Guyana,2016
 110,GUY,Guyana,2017
+110,GUY,Guyana,2018
+110,GUY,Guyana,2019
+110,GUY,Guyana,2020
 115,SUR,Surinam,1975
 115,SUR,Surinam,1976
 115,SUR,Surinam,1977
@@ -2772,6 +2832,9 @@ gwn,gwc,country,year
 115,SUR,Surinam,2015
 115,SUR,Surinam,2016
 115,SUR,Surinam,2017
+115,SUR,Surinam,2018
+115,SUR,Surinam,2019
+115,SUR,Surinam,2020
 130,ECU,Ecuador,1830
 130,ECU,Ecuador,1831
 130,ECU,Ecuador,1832
@@ -2960,6 +3023,9 @@ gwn,gwc,country,year
 130,ECU,Ecuador,2015
 130,ECU,Ecuador,2016
 130,ECU,Ecuador,2017
+130,ECU,Ecuador,2018
+130,ECU,Ecuador,2019
+130,ECU,Ecuador,2020
 135,PER,Peru,1824
 135,PER,Peru,1825
 135,PER,Peru,1826
@@ -3154,6 +3220,9 @@ gwn,gwc,country,year
 135,PER,Peru,2015
 135,PER,Peru,2016
 135,PER,Peru,2017
+135,PER,Peru,2018
+135,PER,Peru,2019
+135,PER,Peru,2020
 140,BRA,Brazil,1822
 140,BRA,Brazil,1823
 140,BRA,Brazil,1824
@@ -3350,6 +3419,9 @@ gwn,gwc,country,year
 140,BRA,Brazil,2015
 140,BRA,Brazil,2016
 140,BRA,Brazil,2017
+140,BRA,Brazil,2018
+140,BRA,Brazil,2019
+140,BRA,Brazil,2020
 145,BOL,Bolivia,1825
 145,BOL,Bolivia,1826
 145,BOL,Bolivia,1827
@@ -3543,6 +3615,9 @@ gwn,gwc,country,year
 145,BOL,Bolivia,2015
 145,BOL,Bolivia,2016
 145,BOL,Bolivia,2017
+145,BOL,Bolivia,2018
+145,BOL,Bolivia,2019
+145,BOL,Bolivia,2020
 150,PAR,Paraguay,1816
 150,PAR,Paraguay,1817
 150,PAR,Paraguay,1818
@@ -3745,6 +3820,9 @@ gwn,gwc,country,year
 150,PAR,Paraguay,2015
 150,PAR,Paraguay,2016
 150,PAR,Paraguay,2017
+150,PAR,Paraguay,2018
+150,PAR,Paraguay,2019
+150,PAR,Paraguay,2020
 155,CHL,Chile,1818
 155,CHL,Chile,1819
 155,CHL,Chile,1820
@@ -3945,6 +4023,9 @@ gwn,gwc,country,year
 155,CHL,Chile,2015
 155,CHL,Chile,2016
 155,CHL,Chile,2017
+155,CHL,Chile,2018
+155,CHL,Chile,2019
+155,CHL,Chile,2020
 160,ARG,Argentina,1816
 160,ARG,Argentina,1817
 160,ARG,Argentina,1818
@@ -4147,6 +4228,9 @@ gwn,gwc,country,year
 160,ARG,Argentina,2015
 160,ARG,Argentina,2016
 160,ARG,Argentina,2017
+160,ARG,Argentina,2018
+160,ARG,Argentina,2019
+160,ARG,Argentina,2020
 165,URU,Uruguay,1830
 165,URU,Uruguay,1831
 165,URU,Uruguay,1832
@@ -4335,6 +4419,9 @@ gwn,gwc,country,year
 165,URU,Uruguay,2015
 165,URU,Uruguay,2016
 165,URU,Uruguay,2017
+165,URU,Uruguay,2018
+165,URU,Uruguay,2019
+165,URU,Uruguay,2020
 200,UKG,United Kingdom,1816
 200,UKG,United Kingdom,1817
 200,UKG,United Kingdom,1818
@@ -4537,6 +4624,9 @@ gwn,gwc,country,year
 200,UKG,United Kingdom,2015
 200,UKG,United Kingdom,2016
 200,UKG,United Kingdom,2017
+200,UKG,United Kingdom,2018
+200,UKG,United Kingdom,2019
+200,UKG,United Kingdom,2020
 205,IRE,Ireland,1921
 205,IRE,Ireland,1922
 205,IRE,Ireland,1923
@@ -4634,6 +4724,9 @@ gwn,gwc,country,year
 205,IRE,Ireland,2015
 205,IRE,Ireland,2016
 205,IRE,Ireland,2017
+205,IRE,Ireland,2018
+205,IRE,Ireland,2019
+205,IRE,Ireland,2020
 210,NTH,Netherlands,1816
 210,NTH,Netherlands,1817
 210,NTH,Netherlands,1818
@@ -4836,6 +4929,9 @@ gwn,gwc,country,year
 210,NTH,Netherlands,2015
 210,NTH,Netherlands,2016
 210,NTH,Netherlands,2017
+210,NTH,Netherlands,2018
+210,NTH,Netherlands,2019
+210,NTH,Netherlands,2020
 211,BEL,Belgium,1830
 211,BEL,Belgium,1831
 211,BEL,Belgium,1832
@@ -5024,6 +5120,9 @@ gwn,gwc,country,year
 211,BEL,Belgium,2015
 211,BEL,Belgium,2016
 211,BEL,Belgium,2017
+211,BEL,Belgium,2018
+211,BEL,Belgium,2019
+211,BEL,Belgium,2020
 212,LUX,Luxembourg,1867
 212,LUX,Luxembourg,1868
 212,LUX,Luxembourg,1869
@@ -5175,6 +5274,9 @@ gwn,gwc,country,year
 212,LUX,Luxembourg,2015
 212,LUX,Luxembourg,2016
 212,LUX,Luxembourg,2017
+212,LUX,Luxembourg,2018
+212,LUX,Luxembourg,2019
+212,LUX,Luxembourg,2020
 220,FRN,France,1816
 220,FRN,France,1817
 220,FRN,France,1818
@@ -5377,6 +5479,9 @@ gwn,gwc,country,year
 220,FRN,France,2015
 220,FRN,France,2016
 220,FRN,France,2017
+220,FRN,France,2018
+220,FRN,France,2019
+220,FRN,France,2020
 225,SWZ,Switzerland,1816
 225,SWZ,Switzerland,1817
 225,SWZ,Switzerland,1818
@@ -5579,6 +5684,9 @@ gwn,gwc,country,year
 225,SWZ,Switzerland,2015
 225,SWZ,Switzerland,2016
 225,SWZ,Switzerland,2017
+225,SWZ,Switzerland,2018
+225,SWZ,Switzerland,2019
+225,SWZ,Switzerland,2020
 230,SPN,Spain,1816
 230,SPN,Spain,1817
 230,SPN,Spain,1818
@@ -5781,6 +5889,9 @@ gwn,gwc,country,year
 230,SPN,Spain,2015
 230,SPN,Spain,2016
 230,SPN,Spain,2017
+230,SPN,Spain,2018
+230,SPN,Spain,2019
+230,SPN,Spain,2020
 235,POR,Portugal,1816
 235,POR,Portugal,1817
 235,POR,Portugal,1818
@@ -5983,6 +6094,9 @@ gwn,gwc,country,year
 235,POR,Portugal,2015
 235,POR,Portugal,2016
 235,POR,Portugal,2017
+235,POR,Portugal,2018
+235,POR,Portugal,2019
+235,POR,Portugal,2020
 240,HAN,Hanover,1816
 240,HAN,Hanover,1817
 240,HAN,Hanover,1818
@@ -6294,6 +6408,9 @@ gwn,gwc,country,year
 260,GFR,German Federal Republic,2015
 260,GFR,German Federal Republic,2016
 260,GFR,German Federal Republic,2017
+260,GFR,German Federal Republic,2018
+260,GFR,German Federal Republic,2019
+260,GFR,German Federal Republic,2020
 265,GDR,German Democratic Republic,1949
 265,GDR,German Democratic Republic,1950
 265,GDR,German Democratic Republic,1951
@@ -6604,6 +6721,9 @@ gwn,gwc,country,year
 290,POL,Poland,2015
 290,POL,Poland,2016
 290,POL,Poland,2017
+290,POL,Poland,2018
+290,POL,Poland,2019
+290,POL,Poland,2020
 300,AUH,Austria-Hungary,1816
 300,AUH,Austria-Hungary,1817
 300,AUH,Austria-Hungary,1818
@@ -6807,6 +6927,9 @@ gwn,gwc,country,year
 305,AUS,Austria,2015
 305,AUS,Austria,2016
 305,AUS,Austria,2017
+305,AUS,Austria,2018
+305,AUS,Austria,2019
+305,AUS,Austria,2020
 310,HUN,Hungary,1918
 310,HUN,Hungary,1919
 310,HUN,Hungary,1920
@@ -6907,6 +7030,9 @@ gwn,gwc,country,year
 310,HUN,Hungary,2015
 310,HUN,Hungary,2016
 310,HUN,Hungary,2017
+310,HUN,Hungary,2018
+310,HUN,Hungary,2019
+310,HUN,Hungary,2020
 315,CZE,Czechoslovakia,1918
 315,CZE,Czechoslovakia,1919
 315,CZE,Czechoslovakia,1920
@@ -7007,6 +7133,9 @@ gwn,gwc,country,year
 316,CZR,Czech Republic,2015
 316,CZR,Czech Republic,2016
 316,CZR,Czech Republic,2017
+316,CZR,Czech Republic,2018
+316,CZR,Czech Republic,2019
+316,CZR,Czech Republic,2020
 317,SLO,Slovakia,1993
 317,SLO,Slovakia,1994
 317,SLO,Slovakia,1995
@@ -7032,6 +7161,9 @@ gwn,gwc,country,year
 317,SLO,Slovakia,2015
 317,SLO,Slovakia,2016
 317,SLO,Slovakia,2017
+317,SLO,Slovakia,2018
+317,SLO,Slovakia,2019
+317,SLO,Slovakia,2020
 325,ITA,Italy/Sardinia,1816
 325,ITA,Italy/Sardinia,1817
 325,ITA,Italy/Sardinia,1818
@@ -7234,6 +7366,9 @@ gwn,gwc,country,year
 325,ITA,Italy/Sardinia,2015
 325,ITA,Italy/Sardinia,2016
 325,ITA,Italy/Sardinia,2017
+325,ITA,Italy/Sardinia,2018
+325,ITA,Italy/Sardinia,2019
+325,ITA,Italy/Sardinia,2020
 327,PAP,Papal States,1816
 327,PAP,Papal States,1817
 327,PAP,Papal States,1818
@@ -7527,6 +7662,9 @@ gwn,gwc,country,year
 338,MLT,Malta,2015
 338,MLT,Malta,2016
 338,MLT,Malta,2017
+338,MLT,Malta,2018
+338,MLT,Malta,2019
+338,MLT,Malta,2020
 339,ALB,Albania,1913
 339,ALB,Albania,1914
 339,ALB,Albania,1915
@@ -7632,6 +7770,9 @@ gwn,gwc,country,year
 339,ALB,Albania,2015
 339,ALB,Albania,2016
 339,ALB,Albania,2017
+339,ALB,Albania,2018
+339,ALB,Albania,2019
+339,ALB,Albania,2020
 341,MNG,Montenegro,1868
 341,MNG,Montenegro,1869
 341,MNG,Montenegro,1870
@@ -7692,6 +7833,9 @@ gwn,gwc,country,year
 341,MNG,Montenegro,2015
 341,MNG,Montenegro,2016
 341,MNG,Montenegro,2017
+341,MNG,Montenegro,2018
+341,MNG,Montenegro,2019
+341,MNG,Montenegro,2020
 343,MAC,Macedonia (Former Yugoslav Republic of),1991
 343,MAC,Macedonia (Former Yugoslav Republic of),1992
 343,MAC,Macedonia (Former Yugoslav Republic of),1993
@@ -7719,6 +7863,9 @@ gwn,gwc,country,year
 343,MAC,Macedonia (Former Yugoslav Republic of),2015
 343,MAC,Macedonia (Former Yugoslav Republic of),2016
 343,MAC,Macedonia (Former Yugoslav Republic of),2017
+343,MAC,Macedonia (Former Yugoslav Republic of),2018
+343,MAC,Macedonia (Former Yugoslav Republic of),2019
+343,MAC,Macedonia (Former Yugoslav Republic of),2020
 344,CRO,Croatia,1992
 344,CRO,Croatia,1993
 344,CRO,Croatia,1994
@@ -7745,6 +7892,9 @@ gwn,gwc,country,year
 344,CRO,Croatia,2015
 344,CRO,Croatia,2016
 344,CRO,Croatia,2017
+344,CRO,Croatia,2018
+344,CRO,Croatia,2019
+344,CRO,Croatia,2020
 340,SER,Serbia,1878
 340,SER,Serbia,1879
 340,SER,Serbia,1880
@@ -7795,6 +7945,9 @@ gwn,gwc,country,year
 340,SER,Serbia,2015
 340,SER,Serbia,2016
 340,SER,Serbia,2017
+340,SER,Serbia,2018
+340,SER,Serbia,2019
+340,SER,Serbia,2020
 345,YUG,Yugoslavia,1918
 345,YUG,Yugoslavia,1919
 345,YUG,Yugoslavia,1920
@@ -7910,6 +8063,9 @@ gwn,gwc,country,year
 346,BOS,Bosnia-Herzegovina,2015
 346,BOS,Bosnia-Herzegovina,2016
 346,BOS,Bosnia-Herzegovina,2017
+346,BOS,Bosnia-Herzegovina,2018
+346,BOS,Bosnia-Herzegovina,2019
+346,BOS,Bosnia-Herzegovina,2020
 347,KOS,Kosovo,2008
 347,KOS,Kosovo,2009
 347,KOS,Kosovo,2010
@@ -7920,6 +8076,9 @@ gwn,gwc,country,year
 347,KOS,Kosovo,2015
 347,KOS,Kosovo,2016
 347,KOS,Kosovo,2017
+347,KOS,Kosovo,2018
+347,KOS,Kosovo,2019
+347,KOS,Kosovo,2020
 349,SLV,Slovenia,1992
 349,SLV,Slovenia,1993
 349,SLV,Slovenia,1994
@@ -7946,6 +8105,9 @@ gwn,gwc,country,year
 349,SLV,Slovenia,2015
 349,SLV,Slovenia,2016
 349,SLV,Slovenia,2017
+349,SLV,Slovenia,2018
+349,SLV,Slovenia,2019
+349,SLV,Slovenia,2020
 350,GRC,Greece,1828
 350,GRC,Greece,1829
 350,GRC,Greece,1830
@@ -8136,6 +8298,9 @@ gwn,gwc,country,year
 350,GRC,Greece,2015
 350,GRC,Greece,2016
 350,GRC,Greece,2017
+350,GRC,Greece,2018
+350,GRC,Greece,2019
+350,GRC,Greece,2020
 352,CYP,Cyprus,1960
 352,CYP,Cyprus,1961
 352,CYP,Cyprus,1962
@@ -8194,6 +8359,9 @@ gwn,gwc,country,year
 352,CYP,Cyprus,2015
 352,CYP,Cyprus,2016
 352,CYP,Cyprus,2017
+352,CYP,Cyprus,2018
+352,CYP,Cyprus,2019
+352,CYP,Cyprus,2020
 355,BUL,Bulgaria,1878
 355,BUL,Bulgaria,1879
 355,BUL,Bulgaria,1880
@@ -8334,6 +8502,9 @@ gwn,gwc,country,year
 355,BUL,Bulgaria,2015
 355,BUL,Bulgaria,2016
 355,BUL,Bulgaria,2017
+355,BUL,Bulgaria,2018
+355,BUL,Bulgaria,2019
+355,BUL,Bulgaria,2020
 359,MLD,Moldova,1991
 359,MLD,Moldova,1992
 359,MLD,Moldova,1993
@@ -8361,6 +8532,9 @@ gwn,gwc,country,year
 359,MLD,Moldova,2015
 359,MLD,Moldova,2016
 359,MLD,Moldova,2017
+359,MLD,Moldova,2018
+359,MLD,Moldova,2019
+359,MLD,Moldova,2020
 360,RUM,Rumania,1878
 360,RUM,Rumania,1879
 360,RUM,Rumania,1880
@@ -8501,6 +8675,9 @@ gwn,gwc,country,year
 360,RUM,Rumania,2015
 360,RUM,Rumania,2016
 360,RUM,Rumania,2017
+360,RUM,Rumania,2018
+360,RUM,Rumania,2019
+360,RUM,Rumania,2020
 365,RUS,Russia (Soviet Union),1816
 365,RUS,Russia (Soviet Union),1817
 365,RUS,Russia (Soviet Union),1818
@@ -8703,6 +8880,9 @@ gwn,gwc,country,year
 365,RUS,Russia (Soviet Union),2015
 365,RUS,Russia (Soviet Union),2016
 365,RUS,Russia (Soviet Union),2017
+365,RUS,Russia (Soviet Union),2018
+365,RUS,Russia (Soviet Union),2019
+365,RUS,Russia (Soviet Union),2020
 366,EST,Estonia,1918
 366,EST,Estonia,1919
 366,EST,Estonia,1920
@@ -8753,6 +8933,9 @@ gwn,gwc,country,year
 366,EST,Estonia,2015
 366,EST,Estonia,2016
 366,EST,Estonia,2017
+366,EST,Estonia,2018
+366,EST,Estonia,2019
+366,EST,Estonia,2020
 367,LAT,Latvia,1918
 367,LAT,Latvia,1919
 367,LAT,Latvia,1920
@@ -8803,6 +8986,9 @@ gwn,gwc,country,year
 367,LAT,Latvia,2015
 367,LAT,Latvia,2016
 367,LAT,Latvia,2017
+367,LAT,Latvia,2018
+367,LAT,Latvia,2019
+367,LAT,Latvia,2020
 368,LIT,Lithuania,1918
 368,LIT,Lithuania,1919
 368,LIT,Lithuania,1920
@@ -8853,6 +9039,9 @@ gwn,gwc,country,year
 368,LIT,Lithuania,2015
 368,LIT,Lithuania,2016
 368,LIT,Lithuania,2017
+368,LIT,Lithuania,2018
+368,LIT,Lithuania,2019
+368,LIT,Lithuania,2020
 369,UKR,Ukraine,1991
 369,UKR,Ukraine,1992
 369,UKR,Ukraine,1993
@@ -8880,6 +9069,9 @@ gwn,gwc,country,year
 369,UKR,Ukraine,2015
 369,UKR,Ukraine,2016
 369,UKR,Ukraine,2017
+369,UKR,Ukraine,2018
+369,UKR,Ukraine,2019
+369,UKR,Ukraine,2020
 370,BLR,Belarus (Byelorussia),1991
 370,BLR,Belarus (Byelorussia),1992
 370,BLR,Belarus (Byelorussia),1993
@@ -8907,6 +9099,9 @@ gwn,gwc,country,year
 370,BLR,Belarus (Byelorussia),2015
 370,BLR,Belarus (Byelorussia),2016
 370,BLR,Belarus (Byelorussia),2017
+370,BLR,Belarus (Byelorussia),2018
+370,BLR,Belarus (Byelorussia),2019
+370,BLR,Belarus (Byelorussia),2020
 371,ARM,Armenia,1991
 371,ARM,Armenia,1992
 371,ARM,Armenia,1993
@@ -8934,6 +9129,9 @@ gwn,gwc,country,year
 371,ARM,Armenia,2015
 371,ARM,Armenia,2016
 371,ARM,Armenia,2017
+371,ARM,Armenia,2018
+371,ARM,Armenia,2019
+371,ARM,Armenia,2020
 372,GRG,Georgia,1991
 372,GRG,Georgia,1992
 372,GRG,Georgia,1993
@@ -8961,6 +9159,9 @@ gwn,gwc,country,year
 372,GRG,Georgia,2015
 372,GRG,Georgia,2016
 372,GRG,Georgia,2017
+372,GRG,Georgia,2018
+372,GRG,Georgia,2019
+372,GRG,Georgia,2020
 373,AZE,Azerbaijan,1991
 373,AZE,Azerbaijan,1992
 373,AZE,Azerbaijan,1993
@@ -8988,6 +9189,9 @@ gwn,gwc,country,year
 373,AZE,Azerbaijan,2015
 373,AZE,Azerbaijan,2016
 373,AZE,Azerbaijan,2017
+373,AZE,Azerbaijan,2018
+373,AZE,Azerbaijan,2019
+373,AZE,Azerbaijan,2020
 375,FIN,Finland,1917
 375,FIN,Finland,1918
 375,FIN,Finland,1919
@@ -9089,6 +9293,9 @@ gwn,gwc,country,year
 375,FIN,Finland,2015
 375,FIN,Finland,2016
 375,FIN,Finland,2017
+375,FIN,Finland,2018
+375,FIN,Finland,2019
+375,FIN,Finland,2020
 380,SWD,Sweden,1816
 380,SWD,Sweden,1817
 380,SWD,Sweden,1818
@@ -9291,6 +9498,9 @@ gwn,gwc,country,year
 380,SWD,Sweden,2015
 380,SWD,Sweden,2016
 380,SWD,Sweden,2017
+380,SWD,Sweden,2018
+380,SWD,Sweden,2019
+380,SWD,Sweden,2020
 385,NOR,Norway,1905
 385,NOR,Norway,1906
 385,NOR,Norway,1907
@@ -9404,6 +9614,9 @@ gwn,gwc,country,year
 385,NOR,Norway,2015
 385,NOR,Norway,2016
 385,NOR,Norway,2017
+385,NOR,Norway,2018
+385,NOR,Norway,2019
+385,NOR,Norway,2020
 390,DEN,Denmark,1816
 390,DEN,Denmark,1817
 390,DEN,Denmark,1818
@@ -9606,6 +9819,9 @@ gwn,gwc,country,year
 390,DEN,Denmark,2015
 390,DEN,Denmark,2016
 390,DEN,Denmark,2017
+390,DEN,Denmark,2018
+390,DEN,Denmark,2019
+390,DEN,Denmark,2020
 395,ICE,Iceland,1944
 395,ICE,Iceland,1945
 395,ICE,Iceland,1946
@@ -9680,6 +9896,9 @@ gwn,gwc,country,year
 395,ICE,Iceland,2015
 395,ICE,Iceland,2016
 395,ICE,Iceland,2017
+395,ICE,Iceland,2018
+395,ICE,Iceland,2019
+395,ICE,Iceland,2020
 402,CAP,Cape Verde,1975
 402,CAP,Cape Verde,1976
 402,CAP,Cape Verde,1977
@@ -9723,6 +9942,9 @@ gwn,gwc,country,year
 402,CAP,Cape Verde,2015
 402,CAP,Cape Verde,2016
 402,CAP,Cape Verde,2017
+402,CAP,Cape Verde,2018
+402,CAP,Cape Verde,2019
+402,CAP,Cape Verde,2020
 404,GNB,Guinea-Bissau,1974
 404,GNB,Guinea-Bissau,1975
 404,GNB,Guinea-Bissau,1976
@@ -9767,6 +9989,9 @@ gwn,gwc,country,year
 404,GNB,Guinea-Bissau,2015
 404,GNB,Guinea-Bissau,2016
 404,GNB,Guinea-Bissau,2017
+404,GNB,Guinea-Bissau,2018
+404,GNB,Guinea-Bissau,2019
+404,GNB,Guinea-Bissau,2020
 411,EQG,Equatorial Guinea,1968
 411,EQG,Equatorial Guinea,1969
 411,EQG,Equatorial Guinea,1970
@@ -9817,6 +10042,9 @@ gwn,gwc,country,year
 411,EQG,Equatorial Guinea,2015
 411,EQG,Equatorial Guinea,2016
 411,EQG,Equatorial Guinea,2017
+411,EQG,Equatorial Guinea,2018
+411,EQG,Equatorial Guinea,2019
+411,EQG,Equatorial Guinea,2020
 420,GAM,Gambia,1965
 420,GAM,Gambia,1966
 420,GAM,Gambia,1967
@@ -9870,6 +10098,9 @@ gwn,gwc,country,year
 420,GAM,Gambia,2015
 420,GAM,Gambia,2016
 420,GAM,Gambia,2017
+420,GAM,Gambia,2018
+420,GAM,Gambia,2019
+420,GAM,Gambia,2020
 432,MLI,Mali,1960
 432,MLI,Mali,1961
 432,MLI,Mali,1962
@@ -9928,6 +10159,9 @@ gwn,gwc,country,year
 432,MLI,Mali,2015
 432,MLI,Mali,2016
 432,MLI,Mali,2017
+432,MLI,Mali,2018
+432,MLI,Mali,2019
+432,MLI,Mali,2020
 433,SEN,Senegal,1960
 433,SEN,Senegal,1961
 433,SEN,Senegal,1962
@@ -9986,6 +10220,9 @@ gwn,gwc,country,year
 433,SEN,Senegal,2015
 433,SEN,Senegal,2016
 433,SEN,Senegal,2017
+433,SEN,Senegal,2018
+433,SEN,Senegal,2019
+433,SEN,Senegal,2020
 434,BEN,Benin,1960
 434,BEN,Benin,1961
 434,BEN,Benin,1962
@@ -10044,6 +10281,9 @@ gwn,gwc,country,year
 434,BEN,Benin,2015
 434,BEN,Benin,2016
 434,BEN,Benin,2017
+434,BEN,Benin,2018
+434,BEN,Benin,2019
+434,BEN,Benin,2020
 435,MAA,Mauritania,1960
 435,MAA,Mauritania,1961
 435,MAA,Mauritania,1962
@@ -10102,6 +10342,9 @@ gwn,gwc,country,year
 435,MAA,Mauritania,2015
 435,MAA,Mauritania,2016
 435,MAA,Mauritania,2017
+435,MAA,Mauritania,2018
+435,MAA,Mauritania,2019
+435,MAA,Mauritania,2020
 436,NIR,Niger,1960
 436,NIR,Niger,1961
 436,NIR,Niger,1962
@@ -10160,6 +10403,9 @@ gwn,gwc,country,year
 436,NIR,Niger,2015
 436,NIR,Niger,2016
 436,NIR,Niger,2017
+436,NIR,Niger,2018
+436,NIR,Niger,2019
+436,NIR,Niger,2020
 437,CDI,Cote D’Ivoire,1960
 437,CDI,Cote D’Ivoire,1961
 437,CDI,Cote D’Ivoire,1962
@@ -10218,6 +10464,9 @@ gwn,gwc,country,year
 437,CDI,Cote D’Ivoire,2015
 437,CDI,Cote D’Ivoire,2016
 437,CDI,Cote D’Ivoire,2017
+437,CDI,Cote D’Ivoire,2018
+437,CDI,Cote D’Ivoire,2019
+437,CDI,Cote D’Ivoire,2020
 438,GUI,Guinea,1958
 438,GUI,Guinea,1959
 438,GUI,Guinea,1960
@@ -10278,6 +10527,9 @@ gwn,gwc,country,year
 438,GUI,Guinea,2015
 438,GUI,Guinea,2016
 438,GUI,Guinea,2017
+438,GUI,Guinea,2018
+438,GUI,Guinea,2019
+438,GUI,Guinea,2020
 439,BFO,Burkina Faso (Upper Volta),1960
 439,BFO,Burkina Faso (Upper Volta),1961
 439,BFO,Burkina Faso (Upper Volta),1962
@@ -10336,6 +10588,9 @@ gwn,gwc,country,year
 439,BFO,Burkina Faso (Upper Volta),2015
 439,BFO,Burkina Faso (Upper Volta),2016
 439,BFO,Burkina Faso (Upper Volta),2017
+439,BFO,Burkina Faso (Upper Volta),2018
+439,BFO,Burkina Faso (Upper Volta),2019
+439,BFO,Burkina Faso (Upper Volta),2020
 450,LBR,Liberia,1847
 450,LBR,Liberia,1848
 450,LBR,Liberia,1849
@@ -10507,6 +10762,9 @@ gwn,gwc,country,year
 450,LBR,Liberia,2015
 450,LBR,Liberia,2016
 450,LBR,Liberia,2017
+450,LBR,Liberia,2018
+450,LBR,Liberia,2019
+450,LBR,Liberia,2020
 451,SIE,Sierra Leone,1961
 451,SIE,Sierra Leone,1962
 451,SIE,Sierra Leone,1963
@@ -10564,6 +10822,9 @@ gwn,gwc,country,year
 451,SIE,Sierra Leone,2015
 451,SIE,Sierra Leone,2016
 451,SIE,Sierra Leone,2017
+451,SIE,Sierra Leone,2018
+451,SIE,Sierra Leone,2019
+451,SIE,Sierra Leone,2020
 452,GHA,Ghana,1957
 452,GHA,Ghana,1958
 452,GHA,Ghana,1959
@@ -10625,6 +10886,9 @@ gwn,gwc,country,year
 452,GHA,Ghana,2015
 452,GHA,Ghana,2016
 452,GHA,Ghana,2017
+452,GHA,Ghana,2018
+452,GHA,Ghana,2019
+452,GHA,Ghana,2020
 461,TOG,Togo,1960
 461,TOG,Togo,1961
 461,TOG,Togo,1962
@@ -10683,6 +10947,9 @@ gwn,gwc,country,year
 461,TOG,Togo,2015
 461,TOG,Togo,2016
 461,TOG,Togo,2017
+461,TOG,Togo,2018
+461,TOG,Togo,2019
+461,TOG,Togo,2020
 471,CAO,Cameroon,1960
 471,CAO,Cameroon,1961
 471,CAO,Cameroon,1962
@@ -10741,6 +11008,9 @@ gwn,gwc,country,year
 471,CAO,Cameroon,2015
 471,CAO,Cameroon,2016
 471,CAO,Cameroon,2017
+471,CAO,Cameroon,2018
+471,CAO,Cameroon,2019
+471,CAO,Cameroon,2020
 475,NIG,Nigeria,1960
 475,NIG,Nigeria,1961
 475,NIG,Nigeria,1962
@@ -10799,6 +11069,9 @@ gwn,gwc,country,year
 475,NIG,Nigeria,2015
 475,NIG,Nigeria,2016
 475,NIG,Nigeria,2017
+475,NIG,Nigeria,2018
+475,NIG,Nigeria,2019
+475,NIG,Nigeria,2020
 481,GAB,Gabon,1960
 481,GAB,Gabon,1961
 481,GAB,Gabon,1962
@@ -10857,6 +11130,9 @@ gwn,gwc,country,year
 481,GAB,Gabon,2015
 481,GAB,Gabon,2016
 481,GAB,Gabon,2017
+481,GAB,Gabon,2018
+481,GAB,Gabon,2019
+481,GAB,Gabon,2020
 482,CEN,Central African Republic,1960
 482,CEN,Central African Republic,1961
 482,CEN,Central African Republic,1962
@@ -10915,6 +11191,9 @@ gwn,gwc,country,year
 482,CEN,Central African Republic,2015
 482,CEN,Central African Republic,2016
 482,CEN,Central African Republic,2017
+482,CEN,Central African Republic,2018
+482,CEN,Central African Republic,2019
+482,CEN,Central African Republic,2020
 483,CHA,Chad,1960
 483,CHA,Chad,1961
 483,CHA,Chad,1962
@@ -10973,6 +11252,9 @@ gwn,gwc,country,year
 483,CHA,Chad,2015
 483,CHA,Chad,2016
 483,CHA,Chad,2017
+483,CHA,Chad,2018
+483,CHA,Chad,2019
+483,CHA,Chad,2020
 484,CON,Congo,1960
 484,CON,Congo,1961
 484,CON,Congo,1962
@@ -11031,6 +11313,9 @@ gwn,gwc,country,year
 484,CON,Congo,2015
 484,CON,Congo,2016
 484,CON,Congo,2017
+484,CON,Congo,2018
+484,CON,Congo,2019
+484,CON,Congo,2020
 490,DRC,"Congo, Democratic Republic of (Zaire)",1960
 490,DRC,"Congo, Democratic Republic of (Zaire)",1961
 490,DRC,"Congo, Democratic Republic of (Zaire)",1962
@@ -11089,6 +11374,9 @@ gwn,gwc,country,year
 490,DRC,"Congo, Democratic Republic of (Zaire)",2015
 490,DRC,"Congo, Democratic Republic of (Zaire)",2016
 490,DRC,"Congo, Democratic Republic of (Zaire)",2017
+490,DRC,"Congo, Democratic Republic of (Zaire)",2018
+490,DRC,"Congo, Democratic Republic of (Zaire)",2019
+490,DRC,"Congo, Democratic Republic of (Zaire)",2020
 500,UGA,Uganda,1962
 500,UGA,Uganda,1963
 500,UGA,Uganda,1964
@@ -11145,6 +11433,9 @@ gwn,gwc,country,year
 500,UGA,Uganda,2015
 500,UGA,Uganda,2016
 500,UGA,Uganda,2017
+500,UGA,Uganda,2018
+500,UGA,Uganda,2019
+500,UGA,Uganda,2020
 501,KEN,Kenya,1963
 501,KEN,Kenya,1964
 501,KEN,Kenya,1965
@@ -11200,6 +11491,9 @@ gwn,gwc,country,year
 501,KEN,Kenya,2015
 501,KEN,Kenya,2016
 501,KEN,Kenya,2017
+501,KEN,Kenya,2018
+501,KEN,Kenya,2019
+501,KEN,Kenya,2020
 510,TAZ,Tanzania/Tanganyika,1961
 510,TAZ,Tanzania/Tanganyika,1962
 510,TAZ,Tanzania/Tanganyika,1963
@@ -11257,6 +11551,9 @@ gwn,gwc,country,year
 510,TAZ,Tanzania/Tanganyika,2015
 510,TAZ,Tanzania/Tanganyika,2016
 510,TAZ,Tanzania/Tanganyika,2017
+510,TAZ,Tanzania/Tanganyika,2018
+510,TAZ,Tanzania/Tanganyika,2019
+510,TAZ,Tanzania/Tanganyika,2020
 511,ZAN,Zanzibar,1963
 511,ZAN,Zanzibar,1964
 516,BUI,Burundi,1962
@@ -11315,6 +11612,9 @@ gwn,gwc,country,year
 516,BUI,Burundi,2015
 516,BUI,Burundi,2016
 516,BUI,Burundi,2017
+516,BUI,Burundi,2018
+516,BUI,Burundi,2019
+516,BUI,Burundi,2020
 517,RWA,Rwanda,1962
 517,RWA,Rwanda,1963
 517,RWA,Rwanda,1964
@@ -11371,6 +11671,9 @@ gwn,gwc,country,year
 517,RWA,Rwanda,2015
 517,RWA,Rwanda,2016
 517,RWA,Rwanda,2017
+517,RWA,Rwanda,2018
+517,RWA,Rwanda,2019
+517,RWA,Rwanda,2020
 520,SOM,Somalia,1960
 520,SOM,Somalia,1961
 520,SOM,Somalia,1962
@@ -11429,6 +11732,9 @@ gwn,gwc,country,year
 520,SOM,Somalia,2015
 520,SOM,Somalia,2016
 520,SOM,Somalia,2017
+520,SOM,Somalia,2018
+520,SOM,Somalia,2019
+520,SOM,Somalia,2020
 522,DJI,Djibouti,1977
 522,DJI,Djibouti,1978
 522,DJI,Djibouti,1979
@@ -11470,6 +11776,9 @@ gwn,gwc,country,year
 522,DJI,Djibouti,2015
 522,DJI,Djibouti,2016
 522,DJI,Djibouti,2017
+522,DJI,Djibouti,2018
+522,DJI,Djibouti,2019
+522,DJI,Djibouti,2020
 530,ETH,Ethiopia,1855
 530,ETH,Ethiopia,1856
 530,ETH,Ethiopia,1857
@@ -11633,6 +11942,9 @@ gwn,gwc,country,year
 530,ETH,Ethiopia,2015
 530,ETH,Ethiopia,2016
 530,ETH,Ethiopia,2017
+530,ETH,Ethiopia,2018
+530,ETH,Ethiopia,2019
+530,ETH,Ethiopia,2020
 531,ERI,Eritrea,1993
 531,ERI,Eritrea,1994
 531,ERI,Eritrea,1995
@@ -11658,6 +11970,9 @@ gwn,gwc,country,year
 531,ERI,Eritrea,2015
 531,ERI,Eritrea,2016
 531,ERI,Eritrea,2017
+531,ERI,Eritrea,2018
+531,ERI,Eritrea,2019
+531,ERI,Eritrea,2020
 540,ANG,Angola,1975
 540,ANG,Angola,1976
 540,ANG,Angola,1977
@@ -11701,6 +12016,9 @@ gwn,gwc,country,year
 540,ANG,Angola,2015
 540,ANG,Angola,2016
 540,ANG,Angola,2017
+540,ANG,Angola,2018
+540,ANG,Angola,2019
+540,ANG,Angola,2020
 541,MZM,Mozambique,1975
 541,MZM,Mozambique,1976
 541,MZM,Mozambique,1977
@@ -11744,6 +12062,9 @@ gwn,gwc,country,year
 541,MZM,Mozambique,2015
 541,MZM,Mozambique,2016
 541,MZM,Mozambique,2017
+541,MZM,Mozambique,2018
+541,MZM,Mozambique,2019
+541,MZM,Mozambique,2020
 551,ZAM,Zambia,1964
 551,ZAM,Zambia,1965
 551,ZAM,Zambia,1966
@@ -11798,6 +12119,9 @@ gwn,gwc,country,year
 551,ZAM,Zambia,2015
 551,ZAM,Zambia,2016
 551,ZAM,Zambia,2017
+551,ZAM,Zambia,2018
+551,ZAM,Zambia,2019
+551,ZAM,Zambia,2020
 552,ZIM,Zimbabwe (Rhodesia),1965
 552,ZIM,Zimbabwe (Rhodesia),1966
 552,ZIM,Zimbabwe (Rhodesia),1967
@@ -11851,6 +12175,9 @@ gwn,gwc,country,year
 552,ZIM,Zimbabwe (Rhodesia),2015
 552,ZIM,Zimbabwe (Rhodesia),2016
 552,ZIM,Zimbabwe (Rhodesia),2017
+552,ZIM,Zimbabwe (Rhodesia),2018
+552,ZIM,Zimbabwe (Rhodesia),2019
+552,ZIM,Zimbabwe (Rhodesia),2020
 553,MAW,Malawi,1964
 553,MAW,Malawi,1965
 553,MAW,Malawi,1966
@@ -11905,6 +12232,9 @@ gwn,gwc,country,year
 553,MAW,Malawi,2015
 553,MAW,Malawi,2016
 553,MAW,Malawi,2017
+553,MAW,Malawi,2018
+553,MAW,Malawi,2019
+553,MAW,Malawi,2020
 560,SAF,South Africa,1910
 560,SAF,South Africa,1911
 560,SAF,South Africa,1912
@@ -12013,6 +12343,9 @@ gwn,gwc,country,year
 560,SAF,South Africa,2015
 560,SAF,South Africa,2016
 560,SAF,South Africa,2017
+560,SAF,South Africa,2018
+560,SAF,South Africa,2019
+560,SAF,South Africa,2020
 563,TRA,Transvaal,1852
 563,TRA,Transvaal,1853
 563,TRA,Transvaal,1854
@@ -12157,6 +12490,9 @@ gwn,gwc,country,year
 565,NAM,Namibia,2015
 565,NAM,Namibia,2016
 565,NAM,Namibia,2017
+565,NAM,Namibia,2018
+565,NAM,Namibia,2019
+565,NAM,Namibia,2020
 570,LES,Lesotho,1966
 570,LES,Lesotho,1967
 570,LES,Lesotho,1968
@@ -12209,6 +12545,9 @@ gwn,gwc,country,year
 570,LES,Lesotho,2015
 570,LES,Lesotho,2016
 570,LES,Lesotho,2017
+570,LES,Lesotho,2018
+570,LES,Lesotho,2019
+570,LES,Lesotho,2020
 571,BOT,Botswana,1966
 571,BOT,Botswana,1967
 571,BOT,Botswana,1968
@@ -12261,6 +12600,9 @@ gwn,gwc,country,year
 571,BOT,Botswana,2015
 571,BOT,Botswana,2016
 571,BOT,Botswana,2017
+571,BOT,Botswana,2018
+571,BOT,Botswana,2019
+571,BOT,Botswana,2020
 572,SWA,Swaziland,1968
 572,SWA,Swaziland,1969
 572,SWA,Swaziland,1970
@@ -12311,6 +12653,9 @@ gwn,gwc,country,year
 572,SWA,Swaziland,2015
 572,SWA,Swaziland,2016
 572,SWA,Swaziland,2017
+572,SWA,Swaziland,2018
+572,SWA,Swaziland,2019
+572,SWA,Swaziland,2020
 580,MAG,Madagascar (Malagasy),1816
 580,MAG,Madagascar (Malagasy),1817
 580,MAG,Madagascar (Malagasy),1818
@@ -12450,6 +12795,9 @@ gwn,gwc,country,year
 580,MAG,Madagascar,2015
 580,MAG,Madagascar,2016
 580,MAG,Madagascar,2017
+580,MAG,Madagascar,2018
+580,MAG,Madagascar,2019
+580,MAG,Madagascar,2020
 581,COM,Comoros,1975
 581,COM,Comoros,1976
 581,COM,Comoros,1977
@@ -12493,6 +12841,9 @@ gwn,gwc,country,year
 581,COM,Comoros,2015
 581,COM,Comoros,2016
 581,COM,Comoros,2017
+581,COM,Comoros,2018
+581,COM,Comoros,2019
+581,COM,Comoros,2020
 590,MAS,Mauritius,1968
 590,MAS,Mauritius,1969
 590,MAS,Mauritius,1970
@@ -12543,6 +12894,9 @@ gwn,gwc,country,year
 590,MAS,Mauritius,2015
 590,MAS,Mauritius,2016
 590,MAS,Mauritius,2017
+590,MAS,Mauritius,2018
+590,MAS,Mauritius,2019
+590,MAS,Mauritius,2020
 600,MOR,Morocco,1816
 600,MOR,Morocco,1817
 600,MOR,Morocco,1818
@@ -12694,6 +13048,9 @@ gwn,gwc,country,year
 600,MOR,Morocco,2015
 600,MOR,Morocco,2016
 600,MOR,Morocco,2017
+600,MOR,Morocco,2018
+600,MOR,Morocco,2019
+600,MOR,Morocco,2020
 615,ALG,Algeria,1816
 615,ALG,Algeria,1817
 615,ALG,Algeria,1818
@@ -12765,6 +13122,9 @@ gwn,gwc,country,year
 615,ALG,Algeria,2015
 615,ALG,Algeria,2016
 615,ALG,Algeria,2017
+615,ALG,Algeria,2018
+615,ALG,Algeria,2019
+615,ALG,Algeria,2020
 616,TUN,Tunisia,1816
 616,TUN,Tunisia,1817
 616,TUN,Tunisia,1818
@@ -12893,6 +13253,9 @@ gwn,gwc,country,year
 616,TUN,Tunisia,2015
 616,TUN,Tunisia,2016
 616,TUN,Tunisia,2017
+616,TUN,Tunisia,2018
+616,TUN,Tunisia,2019
+616,TUN,Tunisia,2020
 620,LIB,Libya,1816
 620,LIB,Libya,1817
 620,LIB,Libya,1818
@@ -12979,6 +13342,9 @@ gwn,gwc,country,year
 620,LIB,Libya,2015
 620,LIB,Libya,2016
 620,LIB,Libya,2017
+620,LIB,Libya,2018
+620,LIB,Libya,2019
+620,LIB,Libya,2020
 625,SUD,Sudan,1956
 625,SUD,Sudan,1957
 625,SUD,Sudan,1958
@@ -13041,6 +13407,9 @@ gwn,gwc,country,year
 625,SUD,Sudan,2015
 625,SUD,Sudan,2016
 625,SUD,Sudan,2017
+625,SUD,Sudan,2018
+625,SUD,Sudan,2019
+625,SUD,Sudan,2020
 626,SSD,South Sudan,2011
 626,SSD,South Sudan,2012
 626,SSD,South Sudan,2013
@@ -13048,6 +13417,9 @@ gwn,gwc,country,year
 626,SSD,South Sudan,2015
 626,SSD,South Sudan,2016
 626,SSD,South Sudan,2017
+626,SSD,South Sudan,2018
+626,SSD,South Sudan,2019
+626,SSD,South Sudan,2020
 630,IRN,Iran (Persia),1816
 630,IRN,Iran (Persia),1817
 630,IRN,Iran (Persia),1818
@@ -13250,6 +13622,9 @@ gwn,gwc,country,year
 630,IRN,Iran (Persia),2015
 630,IRN,Iran (Persia),2016
 630,IRN,Iran (Persia),2017
+630,IRN,Iran (Persia),2018
+630,IRN,Iran (Persia),2019
+630,IRN,Iran (Persia),2020
 640,TUR,Turkey (Ottoman Empire),1816
 640,TUR,Turkey (Ottoman Empire),1817
 640,TUR,Turkey (Ottoman Empire),1818
@@ -13452,6 +13827,9 @@ gwn,gwc,country,year
 640,TUR,Turkey (Ottoman Empire),2015
 640,TUR,Turkey (Ottoman Empire),2016
 640,TUR,Turkey (Ottoman Empire),2017
+640,TUR,Turkey (Ottoman Empire),2018
+640,TUR,Turkey (Ottoman Empire),2019
+640,TUR,Turkey (Ottoman Empire),2020
 645,IRQ,Iraq,1932
 645,IRQ,Iraq,1933
 645,IRQ,Iraq,1934
@@ -13538,6 +13916,9 @@ gwn,gwc,country,year
 645,IRQ,Iraq,2015
 645,IRQ,Iraq,2016
 645,IRQ,Iraq,2017
+645,IRQ,Iraq,2018
+645,IRQ,Iraq,2019
+645,IRQ,Iraq,2020
 651,EGY,Egypt,1827
 651,EGY,Egypt,1828
 651,EGY,Egypt,1829
@@ -13663,6 +14044,9 @@ gwn,gwc,country,year
 651,EGY,Egypt,2015
 651,EGY,Egypt,2016
 651,EGY,Egypt,2017
+651,EGY,Egypt,2018
+651,EGY,Egypt,2019
+651,EGY,Egypt,2020
 652,SYR,Syria,1946
 652,SYR,Syria,1947
 652,SYR,Syria,1948
@@ -13735,6 +14119,9 @@ gwn,gwc,country,year
 652,SYR,Syria,2015
 652,SYR,Syria,2016
 652,SYR,Syria,2017
+652,SYR,Syria,2018
+652,SYR,Syria,2019
+652,SYR,Syria,2020
 660,LEB,Lebanon,1944
 660,LEB,Lebanon,1945
 660,LEB,Lebanon,1946
@@ -13809,6 +14196,9 @@ gwn,gwc,country,year
 660,LEB,Lebanon,2015
 660,LEB,Lebanon,2016
 660,LEB,Lebanon,2017
+660,LEB,Lebanon,2018
+660,LEB,Lebanon,2019
+660,LEB,Lebanon,2020
 663,JOR,Jordan,1946
 663,JOR,Jordan,1947
 663,JOR,Jordan,1948
@@ -13881,6 +14271,9 @@ gwn,gwc,country,year
 663,JOR,Jordan,2015
 663,JOR,Jordan,2016
 663,JOR,Jordan,2017
+663,JOR,Jordan,2018
+663,JOR,Jordan,2019
+663,JOR,Jordan,2020
 666,ISR,Israel,1948
 666,ISR,Israel,1949
 666,ISR,Israel,1950
@@ -13951,6 +14344,9 @@ gwn,gwc,country,year
 666,ISR,Israel,2015
 666,ISR,Israel,2016
 666,ISR,Israel,2017
+666,ISR,Israel,2018
+666,ISR,Israel,2019
+666,ISR,Israel,2020
 670,SAU,Saudi Arabia,1932
 670,SAU,Saudi Arabia,1933
 670,SAU,Saudi Arabia,1934
@@ -14037,6 +14433,9 @@ gwn,gwc,country,year
 670,SAU,Saudi Arabia,2015
 670,SAU,Saudi Arabia,2016
 670,SAU,Saudi Arabia,2017
+670,SAU,Saudi Arabia,2018
+670,SAU,Saudi Arabia,2019
+670,SAU,Saudi Arabia,2020
 678,YEM,Yemen (Arab Republic of Yemen),1918
 678,YEM,Yemen (Arab Republic of Yemen),1919
 678,YEM,Yemen (Arab Republic of Yemen),1920
@@ -14137,6 +14536,9 @@ gwn,gwc,country,year
 678,YEM,Yemen (Arab Republic of Yemen),2015
 678,YEM,Yemen (Arab Republic of Yemen),2016
 678,YEM,Yemen (Arab Republic of Yemen),2017
+678,YEM,Yemen (Arab Republic of Yemen),2018
+678,YEM,Yemen (Arab Republic of Yemen),2019
+678,YEM,Yemen (Arab Republic of Yemen),2020
 680,YPR,"Yemen, People's Republic of",1967
 680,YPR,"Yemen, People's Republic of",1968
 680,YPR,"Yemen, People's Republic of",1969
@@ -14218,6 +14620,9 @@ gwn,gwc,country,year
 690,KUW,Kuwait,2015
 690,KUW,Kuwait,2016
 690,KUW,Kuwait,2017
+690,KUW,Kuwait,2018
+690,KUW,Kuwait,2019
+690,KUW,Kuwait,2020
 692,BAH,Bahrain,1971
 692,BAH,Bahrain,1972
 692,BAH,Bahrain,1973
@@ -14265,6 +14670,9 @@ gwn,gwc,country,year
 692,BAH,Bahrain,2015
 692,BAH,Bahrain,2016
 692,BAH,Bahrain,2017
+692,BAH,Bahrain,2018
+692,BAH,Bahrain,2019
+692,BAH,Bahrain,2020
 694,QAT,Qatar,1971
 694,QAT,Qatar,1972
 694,QAT,Qatar,1973
@@ -14312,6 +14720,9 @@ gwn,gwc,country,year
 694,QAT,Qatar,2015
 694,QAT,Qatar,2016
 694,QAT,Qatar,2017
+694,QAT,Qatar,2018
+694,QAT,Qatar,2019
+694,QAT,Qatar,2020
 696,UAE,United Arab Emirates,1971
 696,UAE,United Arab Emirates,1972
 696,UAE,United Arab Emirates,1973
@@ -14359,6 +14770,9 @@ gwn,gwc,country,year
 696,UAE,United Arab Emirates,2015
 696,UAE,United Arab Emirates,2016
 696,UAE,United Arab Emirates,2017
+696,UAE,United Arab Emirates,2018
+696,UAE,United Arab Emirates,2019
+696,UAE,United Arab Emirates,2020
 698,OMA,Oman,1816
 698,OMA,Oman,1817
 698,OMA,Oman,1818
@@ -14561,6 +14975,9 @@ gwn,gwc,country,year
 698,OMA,Oman,2015
 698,OMA,Oman,2016
 698,OMA,Oman,2017
+698,OMA,Oman,2018
+698,OMA,Oman,2019
+698,OMA,Oman,2020
 700,AFG,Afghanistan,1816
 700,AFG,Afghanistan,1817
 700,AFG,Afghanistan,1818
@@ -14733,6 +15150,9 @@ gwn,gwc,country,year
 700,AFG,Afghanistan,2015
 700,AFG,Afghanistan,2016
 700,AFG,Afghanistan,2017
+700,AFG,Afghanistan,2018
+700,AFG,Afghanistan,2019
+700,AFG,Afghanistan,2020
 701,TKM,Turkmenistan,1991
 701,TKM,Turkmenistan,1992
 701,TKM,Turkmenistan,1993
@@ -14760,6 +15180,9 @@ gwn,gwc,country,year
 701,TKM,Turkmenistan,2015
 701,TKM,Turkmenistan,2016
 701,TKM,Turkmenistan,2017
+701,TKM,Turkmenistan,2018
+701,TKM,Turkmenistan,2019
+701,TKM,Turkmenistan,2020
 702,TAJ,Tajikistan,1991
 702,TAJ,Tajikistan,1992
 702,TAJ,Tajikistan,1993
@@ -14787,6 +15210,9 @@ gwn,gwc,country,year
 702,TAJ,Tajikistan,2015
 702,TAJ,Tajikistan,2016
 702,TAJ,Tajikistan,2017
+702,TAJ,Tajikistan,2018
+702,TAJ,Tajikistan,2019
+702,TAJ,Tajikistan,2020
 703,KYR,Kyrgyz Republic,1991
 703,KYR,Kyrgyz Republic,1992
 703,KYR,Kyrgyz Republic,1993
@@ -14814,6 +15240,9 @@ gwn,gwc,country,year
 703,KYR,Kyrgyz Republic,2015
 703,KYR,Kyrgyz Republic,2016
 703,KYR,Kyrgyz Republic,2017
+703,KYR,Kyrgyz Republic,2018
+703,KYR,Kyrgyz Republic,2019
+703,KYR,Kyrgyz Republic,2020
 704,UZB,Uzbekistan,1991
 704,UZB,Uzbekistan,1992
 704,UZB,Uzbekistan,1993
@@ -14841,6 +15270,9 @@ gwn,gwc,country,year
 704,UZB,Uzbekistan,2015
 704,UZB,Uzbekistan,2016
 704,UZB,Uzbekistan,2017
+704,UZB,Uzbekistan,2018
+704,UZB,Uzbekistan,2019
+704,UZB,Uzbekistan,2020
 705,KZK,Kazakhstan,1991
 705,KZK,Kazakhstan,1992
 705,KZK,Kazakhstan,1993
@@ -14868,6 +15300,9 @@ gwn,gwc,country,year
 705,KZK,Kazakhstan,2015
 705,KZK,Kazakhstan,2016
 705,KZK,Kazakhstan,2017
+705,KZK,Kazakhstan,2018
+705,KZK,Kazakhstan,2019
+705,KZK,Kazakhstan,2020
 710,CHN,China,1816
 710,CHN,China,1817
 710,CHN,China,1818
@@ -15070,6 +15505,9 @@ gwn,gwc,country,year
 710,CHN,China,2015
 710,CHN,China,2016
 710,CHN,China,2017
+710,CHN,China,2018
+710,CHN,China,2019
+710,CHN,China,2020
 711,TBT,Tibet,1913
 711,TBT,Tibet,1914
 711,TBT,Tibet,1915
@@ -15205,6 +15643,9 @@ gwn,gwc,country,year
 712,MON,Mongolia,2015
 712,MON,Mongolia,2016
 712,MON,Mongolia,2017
+712,MON,Mongolia,2018
+712,MON,Mongolia,2019
+712,MON,Mongolia,2020
 713,TAW,Taiwan,1949
 713,TAW,Taiwan,1950
 713,TAW,Taiwan,1951
@@ -15274,6 +15715,9 @@ gwn,gwc,country,year
 713,TAW,Taiwan,2015
 713,TAW,Taiwan,2016
 713,TAW,Taiwan,2017
+713,TAW,Taiwan,2018
+713,TAW,Taiwan,2019
+713,TAW,Taiwan,2020
 730,KOR,Korea,1816
 730,KOR,Korea,1817
 730,KOR,Korea,1818
@@ -15439,6 +15883,9 @@ gwn,gwc,country,year
 731,PRK,"Korea, People's Republic of",2015
 731,PRK,"Korea, People's Republic of",2016
 731,PRK,"Korea, People's Republic of",2017
+731,PRK,"Korea, People's Republic of",2018
+731,PRK,"Korea, People's Republic of",2019
+731,PRK,"Korea, People's Republic of",2020
 732,ROK,"Korea, Republic of",1948
 732,ROK,"Korea, Republic of",1949
 732,ROK,"Korea, Republic of",1950
@@ -15509,6 +15956,9 @@ gwn,gwc,country,year
 732,ROK,"Korea, Republic of",2015
 732,ROK,"Korea, Republic of",2016
 732,ROK,"Korea, Republic of",2017
+732,ROK,"Korea, Republic of",2018
+732,ROK,"Korea, Republic of",2019
+732,ROK,"Korea, Republic of",2020
 740,JPN,Japan,1816
 740,JPN,Japan,1817
 740,JPN,Japan,1818
@@ -15711,6 +16161,9 @@ gwn,gwc,country,year
 740,JPN,Japan,2015
 740,JPN,Japan,2016
 740,JPN,Japan,2017
+740,JPN,Japan,2018
+740,JPN,Japan,2019
+740,JPN,Japan,2020
 750,IND,India,1947
 750,IND,India,1948
 750,IND,India,1949
@@ -15782,6 +16235,9 @@ gwn,gwc,country,year
 750,IND,India,2015
 750,IND,India,2016
 750,IND,India,2017
+750,IND,India,2018
+750,IND,India,2019
+750,IND,India,2020
 760,BHU,Bhutan,1949
 760,BHU,Bhutan,1950
 760,BHU,Bhutan,1951
@@ -15851,6 +16307,9 @@ gwn,gwc,country,year
 760,BHU,Bhutan,2015
 760,BHU,Bhutan,2016
 760,BHU,Bhutan,2017
+760,BHU,Bhutan,2018
+760,BHU,Bhutan,2019
+760,BHU,Bhutan,2020
 770,PAK,Pakistan,1947
 770,PAK,Pakistan,1948
 770,PAK,Pakistan,1949
@@ -15922,6 +16381,9 @@ gwn,gwc,country,year
 770,PAK,Pakistan,2015
 770,PAK,Pakistan,2016
 770,PAK,Pakistan,2017
+770,PAK,Pakistan,2018
+770,PAK,Pakistan,2019
+770,PAK,Pakistan,2020
 771,BNG,Bangladesh,1971
 771,BNG,Bangladesh,1972
 771,BNG,Bangladesh,1973
@@ -15969,6 +16431,9 @@ gwn,gwc,country,year
 771,BNG,Bangladesh,2015
 771,BNG,Bangladesh,2016
 771,BNG,Bangladesh,2017
+771,BNG,Bangladesh,2018
+771,BNG,Bangladesh,2019
+771,BNG,Bangladesh,2020
 775,MYA,Myanmar (Burma),1816
 775,MYA,Myanmar (Burma),1817
 775,MYA,Myanmar (Burma),1818
@@ -16109,6 +16574,9 @@ gwn,gwc,country,year
 775,MYA,Myanmar (Burma),2015
 775,MYA,Myanmar (Burma),2016
 775,MYA,Myanmar (Burma),2017
+775,MYA,Myanmar (Burma),2018
+775,MYA,Myanmar (Burma),2019
+775,MYA,Myanmar (Burma),2020
 780,SRI,Sri Lanka (Ceylon),1948
 780,SRI,Sri Lanka (Ceylon),1949
 780,SRI,Sri Lanka (Ceylon),1950
@@ -16179,6 +16647,9 @@ gwn,gwc,country,year
 780,SRI,Sri Lanka (Ceylon),2015
 780,SRI,Sri Lanka (Ceylon),2016
 780,SRI,Sri Lanka (Ceylon),2017
+780,SRI,Sri Lanka (Ceylon),2018
+780,SRI,Sri Lanka (Ceylon),2019
+780,SRI,Sri Lanka (Ceylon),2020
 781,MAD,Maldives,1965
 781,MAD,Maldives,1966
 781,MAD,Maldives,1967
@@ -16232,6 +16703,9 @@ gwn,gwc,country,year
 781,MAD,Maldives,2015
 781,MAD,Maldives,2016
 781,MAD,Maldives,2017
+781,MAD,Maldives,2018
+781,MAD,Maldives,2019
+781,MAD,Maldives,2020
 790,NEP,Nepal,1816
 790,NEP,Nepal,1817
 790,NEP,Nepal,1818
@@ -16434,6 +16908,9 @@ gwn,gwc,country,year
 790,NEP,Nepal,2015
 790,NEP,Nepal,2016
 790,NEP,Nepal,2017
+790,NEP,Nepal,2018
+790,NEP,Nepal,2019
+790,NEP,Nepal,2020
 800,THI,Thailand,1816
 800,THI,Thailand,1817
 800,THI,Thailand,1818
@@ -16636,6 +17113,9 @@ gwn,gwc,country,year
 800,THI,Thailand,2015
 800,THI,Thailand,2016
 800,THI,Thailand,2017
+800,THI,Thailand,2018
+800,THI,Thailand,2019
+800,THI,Thailand,2020
 811,CAM,Cambodia (Kampuchea),1953
 811,CAM,Cambodia (Kampuchea),1954
 811,CAM,Cambodia (Kampuchea),1955
@@ -16701,6 +17181,9 @@ gwn,gwc,country,year
 811,CAM,Cambodia (Kampuchea),2015
 811,CAM,Cambodia (Kampuchea),2016
 811,CAM,Cambodia (Kampuchea),2017
+811,CAM,Cambodia (Kampuchea),2018
+811,CAM,Cambodia (Kampuchea),2019
+811,CAM,Cambodia (Kampuchea),2020
 812,LAO,Laos,1954
 812,LAO,Laos,1955
 812,LAO,Laos,1956
@@ -16765,6 +17248,9 @@ gwn,gwc,country,year
 812,LAO,Laos,2015
 812,LAO,Laos,2016
 812,LAO,Laos,2017
+812,LAO,Laos,2018
+812,LAO,Laos,2019
+812,LAO,Laos,2020
 815,VNM,Vietnam,1816
 815,VNM,Vietnam,1817
 815,VNM,Vietnam,1818
@@ -16926,6 +17412,9 @@ gwn,gwc,country,year
 820,MAL,Malaysia,2015
 820,MAL,Malaysia,2016
 820,MAL,Malaysia,2017
+820,MAL,Malaysia,2018
+820,MAL,Malaysia,2019
+820,MAL,Malaysia,2020
 830,SIN,Singapore,1965
 830,SIN,Singapore,1966
 830,SIN,Singapore,1967
@@ -16979,6 +17468,9 @@ gwn,gwc,country,year
 830,SIN,Singapore,2015
 830,SIN,Singapore,2016
 830,SIN,Singapore,2017
+830,SIN,Singapore,2018
+830,SIN,Singapore,2019
+830,SIN,Singapore,2020
 835,BRU,Brunei,1984
 835,BRU,Brunei,1985
 835,BRU,Brunei,1986
@@ -17013,6 +17505,9 @@ gwn,gwc,country,year
 835,BRU,Brunei,2015
 835,BRU,Brunei,2016
 835,BRU,Brunei,2017
+835,BRU,Brunei,2018
+835,BRU,Brunei,2019
+835,BRU,Brunei,2020
 840,PHI,Philippines,1946
 840,PHI,Philippines,1947
 840,PHI,Philippines,1948
@@ -17085,6 +17580,9 @@ gwn,gwc,country,year
 840,PHI,Philippines,2015
 840,PHI,Philippines,2016
 840,PHI,Philippines,2017
+840,PHI,Philippines,2018
+840,PHI,Philippines,2019
+840,PHI,Philippines,2020
 850,INS,Indonesia,1945
 850,INS,Indonesia,1946
 850,INS,Indonesia,1947
@@ -17158,6 +17656,9 @@ gwn,gwc,country,year
 850,INS,Indonesia,2015
 850,INS,Indonesia,2016
 850,INS,Indonesia,2017
+850,INS,Indonesia,2018
+850,INS,Indonesia,2019
+850,INS,Indonesia,2020
 860,ETM,East Timor,2002
 860,ETM,East Timor,2003
 860,ETM,East Timor,2004
@@ -17174,6 +17675,9 @@ gwn,gwc,country,year
 860,ETM,East Timor,2015
 860,ETM,East Timor,2016
 860,ETM,East Timor,2017
+860,ETM,East Timor,2018
+860,ETM,East Timor,2019
+860,ETM,East Timor,2020
 900,AUL,Australia,1901
 900,AUL,Australia,1902
 900,AUL,Australia,1903
@@ -17291,6 +17795,9 @@ gwn,gwc,country,year
 900,AUL,Australia,2015
 900,AUL,Australia,2016
 900,AUL,Australia,2017
+900,AUL,Australia,2018
+900,AUL,Australia,2019
+900,AUL,Australia,2020
 910,PNG,Papua New Guinea,1975
 910,PNG,Papua New Guinea,1976
 910,PNG,Papua New Guinea,1977
@@ -17334,6 +17841,9 @@ gwn,gwc,country,year
 910,PNG,Papua New Guinea,2015
 910,PNG,Papua New Guinea,2016
 910,PNG,Papua New Guinea,2017
+910,PNG,Papua New Guinea,2018
+910,PNG,Papua New Guinea,2019
+910,PNG,Papua New Guinea,2020
 920,NEW,New Zealand,1907
 920,NEW,New Zealand,1908
 920,NEW,New Zealand,1909
@@ -17445,6 +17955,9 @@ gwn,gwc,country,year
 920,NEW,New Zealand,2015
 920,NEW,New Zealand,2016
 920,NEW,New Zealand,2017
+920,NEW,New Zealand,2018
+920,NEW,New Zealand,2019
+920,NEW,New Zealand,2020
 940,SOL,Solomon Islands,1978
 940,SOL,Solomon Islands,1979
 940,SOL,Solomon Islands,1980
@@ -17485,6 +17998,9 @@ gwn,gwc,country,year
 940,SOL,Solomon Islands,2015
 940,SOL,Solomon Islands,2016
 940,SOL,Solomon Islands,2017
+940,SOL,Solomon Islands,2018
+940,SOL,Solomon Islands,2019
+940,SOL,Solomon Islands,2020
 950,FJI,Fiji,1970
 950,FJI,Fiji,1971
 950,FJI,Fiji,1972
@@ -17533,3 +18049,6 @@ gwn,gwc,country,year
 950,FJI,Fiji,2015
 950,FJI,Fiji,2016
 950,FJI,Fiji,2017
+950,FJI,Fiji,2018
+950,FJI,Fiji,2019
+950,FJI,Fiji,2020

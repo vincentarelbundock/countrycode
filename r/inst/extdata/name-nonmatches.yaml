@@ -1,6 +1,9 @@
 country.name:
   iso3c:
   - ROC
+  - Indiana
+  - Francesca
+  - Hollandia
   - united arab republic
   - Southern Africa
   - Guiana
@@ -27,7 +30,6 @@ country.name:
   cowc:
   - democratic republic of yemen
   - antarctica
-  - Serbia
 country.name.de:
   iso3c:
   - Mikronesien

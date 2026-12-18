@@ -22,8 +22,12 @@ un_langs <- c("ar", "en", "es", "fr", "ru", "zh")
 for (lang in regex_langs) {
   origin <- paste0("country.name.", lang)
 
-  # All cldr columns (name, short, variant) for this language including xx_yy
-  cldr_pattern <- paste0("^cldr\\.(name|short|variant)\\.", lang, "($|_)")
+  # All CLDR names and variants for this language including xx_yy
+  cldr_pattern <- paste0(
+    "^cldr\\.(name|short|variant)\\.",
+    lang,
+    "($|_)"
+  )
   cldr_cols <- grep(cldr_pattern, names(codelist), value = TRUE)
 
   for (col in cldr_cols) {

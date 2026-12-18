@@ -1,17 +1,21 @@
 source("dictionary/utilities.R")
 
-url <- "http://ksgleditsch.com/data/iisystem.dat"
-
-gw <- read.delim(
-  url,
-  header = FALSE,
-  fileEncoding = "windows-1252",
-  col.names = c("gwn", "gwc", "country", "birth", "death")
-)
+# Gleditsch & Ward v7.0, independent states through 2020.
+# http://ksgleditsch.com/statelist.html lists iisystem.dat as the old series.
+url <- "http://ksgleditsch.com/data/ksgmdw.txt"
+path <- tempfile()
+download.file(url, path, mode = "wb")
+gw <- read.delim(path, fileEncoding = "windows-1252")
+unlink(path)
+stopifnot(identical(
+  names(gw),
+  c("statenumber", "stateid", "countryname", "start", "end")
+))
+names(gw) <- c("gwn", "gwc", "country", "birth", "death")
 gw$country <- sub(" \\((Prussia|Annam).*", "", gw$country)
 gw$country[gw$country == "Vietnam, Republic of"] <- "Republic of Vietnam"
 gw <- subset(gw, !gwc %in% c("DRV", "HSD", "HSE", "WRT"))
-year <- function(x) as.integer(format(as.Date(x, "%d:%m:%Y"), "%Y"))
+year <- function(x) as.integer(format(as.Date(x), "%Y"))
 years <- Map(seq.int, year(gw$birth), year(gw$death))
 gw <- gw[rep(seq_len(nrow(gw)), lengths(years)), c("gwn", "gwc", "country")]
 gw$year <- unlist(years)

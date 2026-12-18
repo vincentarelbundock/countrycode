@@ -24,7 +24,7 @@ Barbados,barbados,Barbados,barbados,Barbade,barbad(?:e|ien),Barbados,barbados|ba
 Bayern,bayern,Bavaria,bavaria,,bavi[eè]re|bavar(?:ia|ois),,baviera|bavaria,,baviera|b[aá]var
 Weißrussland,wei(?:ss|ß)russland|belarus|byelo,Belarus,belarus|byelo,Biélorussie,b[eé]larus|bi[eé]loruss,Bielorussia,belarus|byelo|biel[oa]?russ,Bielorrusia,belar[uú]s|bielorrus
 Belgien,^(?!.*luxem).*belgien,Belgium,^(?!.*luxem).*belgium,Belgique,belgique|belge,Belgio,belgio|belga,Bélgica,b[eé]lgica|belga
-Belize,belize|^(?=.*british).*honduras,Belize,belize|^(?=.*british).*honduras,Belize,belize|^(?=.*british).*honduras,Belize,belize|^(?=.*british).*honduras|belizean,Belice,belice|^(?=.*british).*honduras
+Belize,belize|^(?=.*british).*honduras,Belize,belize|^(?=.*british).*honduras,Belize,b[eé]lize|^(?=.*british).*honduras,Belize,belize|^(?=.*british).*honduras|belizean,Belice,belice|^(?=.*british).*honduras
 Benin,benin|dahome,Benin,benin|dahome,Bénin,b[eé]nin|dahome,Benin,benin|dahome,Benín,ben[ií]n|dahome
 Bermuda,bermuda,Bermuda,bermuda,Bermudes,bermud[ae],Bermuda,bermud[ae],Bermudas,bermuda
 Bhutan,bhutan,Bhutan,bhutan,Bhoutan,bhoutan,Bhutan,bhutan,Bután,but[aá]n|bhut[aá]n
@@ -34,7 +34,7 @@ Bosnien und Herzegowina,herzegowina|bosnien,Bosnia and Herzegovina,herzegovina|b
 Botswana,bots[wu]ana|bechuana,Botswana,botswana|bechuana,Botswana,bots[wu]ana|bechuana,Botswana,bots[wu]ana|bechuana|botswano,Botsuana,bots[wu]ana|bechuana
 Bouvetinsel,bouvet,Bouvet Island,bouvet,Île Bouvet,bouvet,Isola Bouvet,bouvet,Isla Bouvet,bouvet
 Brasilien,brasil,Brazil,brazil,Brésil,br[eé]sil,Brasile,brasil,Brasil,brasil
-Britisches Territorium im Indischen Ozean,britisches.territorium.*indisch.*ozean,British Indian Ocean Territory,british.?indian.?ocean,Territoire britannique de l’océan Indien,territ.*brit.*oc[ée]an.*indien,Territorio britannico dell’Oceano Indiano,territ.*brit.*ocean.*indiano,Territorio Británico del Océano Índico,territ.*brit.*oc[eé]an.*[ií]ndic
+Britisches Territorium im Indischen Ozean,britisches.territorium.*indisch.*ozean|\bchagos\b,British Indian Ocean Territory,british.?indian.?ocean|\bchagos\b,Territoire britannique de l’océan Indien,territ.*brit.*oc[ée]an.*indien|\bchagos\b,Territorio britannico dell’Oceano Indiano,territ.*brit.*ocean.*indiano|\bchagos\b,Territorio Británico del Océano Índico,territ.*brit.*oc[eé]an.*[ií]ndic|\bchagos\b
 Brunei Darussalam,brunei,Brunei Darussalam,brunei,Brunéi Darussalam,brun[eé]i(?:.*darussalam)?,Brunei,brunei,Brunéi,brun[eé]i
 Braunschweig,brunswick|braunschweig,Brunswick,brunswick,,brunswick,,brunswick,,brunswick
 Bulgarien,bulgarien,Bulgaria,bulgaria,Bulgarie,bulgari?e,Bulgaria,bulgaria|bulgaro,Bulgaria,bulgaria|b[uú]lgar
@@ -81,14 +81,14 @@ Falklandinseln (Malvinas),falkland|malvinas,Falkland Islands (Malvinas),falkland
 Färöer Inseln,f[aä]r(?:o|ö|oe)er|fær.?Øer,Faroe Islands,faroe|faeroe,Îles Féroé,f[eé]ro[eé]|fae?roe|fær.?Øer,Isole Fær Øer,isole.*(?:fae?roe|fær.?Øer),Islas Feroe,fero[eé]
 Fidschi,fiji|fidschi,Fiji,fiji,Fidji,fidji,Figi,figi,Fiyi,fi[yj]i
 Finnland,finnland,Finland,finland,Finlande,finn?land,Finlandia,finland(?:ia|ese|esa),Finlandia,finland
-Frankreich,frankreich|französische.?republik,France,^(?!.*\bdep)(?!.*martinique).*france|french.?republic|\bgaul,France,france|r[ée]p.*française,Francia,^(?!gu)^(?!pol).*franc(?:ia|ese|esa),Francia,^(?!gu)^(?!pol)^(?!territ)^(?!austr).*franc(?:ia|[eé]s|esa)
+Frankreich,frankreich|französische.?republik,France,^(?!.*\bdep)(?!.*martinique).*\bfrance\b|french.?republic|\bgaul,France,france|r[ée]p.*française,Francia,^(?!gu)^(?!pol).*franc(?:ia|ese|esa),Francia,^(?!gu)^(?!pol)^(?!territ)^(?!austr).*franc(?:ia|[eé]s|esa)
 Französisch-Guayana,französisch.?(?:guayana|guiana),French Guiana,french.?gu[yi]ana,Guyane française,gu[iy]ane.?fran[cç]ais,Guyana francese,gu[yi]ana.?francese,Guayana Francesa,gu(ay|y)ana.?franc
 Französisch Polynesien,französisch.?polynesien|tahiti,French Polynesia,french.?polynesia|tahiti,Polynésie française,polyn.*fran[cç]ais|tahiti,Polinesia francese,polinesia.?francese|tahiti,Polinesia francesa,polinesia.?frances|tahit[ií]
 Französische Südgebiete,französische.?süd.*gebiete,French Southern Territories,french.?southern,Terres australes françaises,terr.*austral.*fran[cç]ais|terr.*franc.*sud|terr.*sud.*fran,Terre australi francesi,terr.*(?:austral|meridion).*frances|terr*francesi.*sud,Tierras Australes Francesas,tierr.*austral.*franc[eé]s|terr.*austral.*franc[eé]s
 Gabun,gabun,Gabon,gabon,Gabon,gab[uo]n,Gabon,gabon,Gabón,gab[oó]n
 Gambia,gambia,Gambia (Islamic Republic of the),gambia,Gambie,gambi(?:e|ien),Gambia,gambia,Gambia,gambia
 Georgien,^(?!.*süd).*georgien,Georgia,^(?!.*south).*georgia,Géorgie,^(?!.*sud).*g[ée]orgi(?:e|ien),Georgia,^(?!.*sud).*georgia,Georgia,georgia(?!.*sur)
-Deutsche Demokratische Republik,deutsche.?demokratische.?republik|ostdeutschland|\bddr\b,German Democratic Republic,german.?democratic.?rep|democratic.?rep.*germany|\beast\b.*\bgermany\b|\bgermany\b.*\beast\b,,r[eé]p.*d[eé]mocart.*allemand,,repubb.*democrat.*tedesc[ao],República Democrática Alemana,alem.*\borie|alem.*\best|alem.*dem|rep.*\bdem.*\balem|rda
+Deutsche Demokratische Republik,deutsche.?demokratische.?republik|ostdeutschland|\bddr\b,German Democratic Republic,german.?democratic.?rep|democratic.?rep.*germany|\beast\b.*\bgermany\b|\bgermany\b.*\beast\b,,r[eé]p.*d[eé]mocart.*allemand,,repubb.*democrat.*tedesc[ao],República Democrática Alemana,alem.*\borie|alem.*\best|alem.*dem|rep.*\bdem.*\balem|\brda\b
 Deutschland,^(?!.*ost).*deutschland|^(?=.*\bbundesrepublik).*deutschland,Germany,^(?!.*\beast\b).*\bgermany\b|^(?=.*\bfed.*\brep).*german,Allemagne,allemagne|allemand,Germania,germania|tedesco,Alemania,alem[aá]n
 Ghana,ghana|gold.?küste,Ghana,ghana|gold.?coast,Ghana,^ghana|c[oô]te.?or|\bghan[eé]e,Ghana,^ghan[aei]|costa.*oro|gold.*coast,Ghana,ghan|costa.*oro|gold.*coast
 Gibraltar,gibraltar,Gibraltar,gibraltar,Gibraltar,gibraltar,Gibilterra,gibilterra|gibraltar,Gibraltar,gibraltar
@@ -115,7 +115,7 @@ Honduras,^(?!.*brit).*honduras,Honduras,^(?!.*brit).*honduras,Honduras,^(?!.*bri
 Hongkong,hong.?kong,Hong Kong,hong.?kong,R.A.S. chinoise de Hong Kong,hong.?kong,RAS di Hong Kong,hong.?kong,Hong Kong,hong.?kong
 Ungarn,^(?!.*[öo]sterreich).*ungarn,Hungary,^(?!.*austr).*hungary,Hongrie,hongrie|hongrois,Ungheria,ungher(?:ia|ese|esa),Hungría,hungr[ií]a|^(?!.*austr).*h[uú]ngar
 Island,^island,Iceland,iceland,Islande,islande|islandais,Islanda,^island,Islandia,islandi|island[eé]
-Indien,indien(?!.*ocea),India,india(?!.*ocea),Inde,^(?!.*brit)^(?!.*ocea).*ind(?:e|ien),India,^(?!.*brit)^(?!.*ocea).*india,India,indi[ao]
+Indien,indien(?!.*ocea),India,\bindia\b(?!.*ocea),Inde,^(?!.*brit)^(?!.*ocea).*ind(?:e|ien),India,^(?!.*brit)^(?!.*ocea).*india,India,indi[ao]
 Indonesien,indonesien,Indonesia,indonesia,Indonésie,indon[ée]si(?:e|ien),Indonesia,indonesia,Indonesia,indonesi
 Iran,\biran|persia,Iran (Islamic Republic of),\biran|persia,Iran,\biran(?:ien)?|persia,Iran,\biran|persia,Irán,\bir[aá]n|persia
 Irak,\birak|mesopotamia,Iraq,\biraq|mesopotamia,Irak,ira[kq](?:ien)?,Iraq,iraq|irachen,Irak,ira[kq]
@@ -169,8 +169,8 @@ Namibia,namibia,Namibia,namibia,Namibie,namibie,Namibia,namibia,Namibia,namibi[a
 Nassau,nassau,Nassau,nassau,,nassau,,nassau,,nassau
 Nauru,nauru|naoero|nauruisch,Nauru,nauru|naoero,Nauru,nauru|naoero,Nauru,nauru|naoero,Nauru,nauru|naoero
 Nepal,nepal,Nepal,nepal,Népal,n[ée]pal,Nepal,nepal,Nepal,nepal
-Niederlande,^(?!\bkarib).*niederland(?!.*\bant)|holland,Netherlands,^(?!.*\bant)(?!.*\bcarib).*netherlands|holland,Pays-Bas,^(?!.*saint.?martin).*pays.bas(?!.*carib)|^(?!.*martin).*n[ée]erlandais|holland,Paesi Bassi,paesi.?bassi(?!.*\bcarib)|neerland|^(?!\bcarai)(?!\bant).*oland(?:a|ia|esi),Países Bajos,pa[ií]s.*bajo(?!.*carib)|^(?!.*\bant)(?!.*\bcarib).*neerland|^(?!.*\bant)(?!.*\bcarib).*holand
-Niederländische Antillen,niederl[aä]ndische.?antillen|antillen.*nieder,Netherlands Antilles,netherlands.antil|dutch.antil,,antille.*(?:néerlandais|neerlandais|hollandais)|pays.bas.carib,,antille.?olandesi,,(?:antill|carib).*(?:neerland|holand)|pa[ií]s.*baj.*carib
+Niederlande,^(?!\bkarib).*niederland(?!.*\bant)|holland,Netherlands,^(?!.*\bant)(?!.*\bcarib).*netherlands|\bholland\b,Pays-Bas,^(?!.*saint.?martin).*pays.bas(?!.*carib)|^(?!.*martin).*n[ée]erlandais|holland,Paesi Bassi,paesi.?bassi(?!.*\bcarib)|neerland|^(?!\bcarai)(?!\bant).*oland(?:a|ia|esi),Países Bajos,pa[ií]s.*bajo(?!.*carib)|^(?!.*\bant)(?!.*\bcarib).*neerland|^(?!.*\bant)(?!.*\bcarib).*holand
+Niederländische Antillen,niederl[aä]ndische.?antillen|antillen.*nieder,Netherlands Antilles,netherlands.antil|dutch.antil,,antille.*(?:néerlandais|neerlandais|hollandais),,antille.?olandesi,,antill.*(?:neerland|holand)|carib.*holand
 Neukaledonien,neu.?kaledonien,New Caledonia,new.?caledonia,Nouvelle-Calédonie,nouvelle.*cal[ée]donie,Nuova Caledonia,nuova.*caledonia|kanaky|nouvelle.*cal[ée]donie,Nueva Caledonia,nueva.?caledonia
 Neuseeland,neuseeland,New Zealand,new.?zealand,Nouvelle-Zélande,nouvelle.*z[eé]lande,Nuova Zelanda,nuova.?zelanda|neozelandes,Nueva Zelanda,nueva.?zeland|neozeland
 Nicaragua,nicaragua,Nicaragua,nicaragua,Nicaragua,nicaragua,Nicaragua,nicaragua,Nicaragua,nicaragua
@@ -233,7 +233,7 @@ Salomon-Inseln,salomon,Solomon Islands,solomon,Îles Salomon,salomon,Isole Salom
 Somalia,somalia,Somalia,somalia,Somalie,somalie?,Somalia,somalia,Somalia,^(?!.*land)somal[ií]
 Somaliland,somaliland,Somaliland,somaliland,,somaliland,,somaliland,Somalilandia,somaliland
 Südafrika,\bs[üu]d*.?afrika,South Africa,south.africa|s\\..?africa,Afrique du Sud,afrique.*sud,Sudafrica,sudafrica,Sudáfrica,sud[aá]frica
-Südgeorgien und die Südlichen Sandwichinseln,sandwichinseln,South Georgia and the South Sandwich Islands,south.?georgia|sandwich,Géorgie du Sud et îles Sandwich du Sud,g[eé]org.*sud.*sandwich,Georgia del Sud e Sandwich australi,georgia.*sud.*sandwich,Islas Georgias del Sur y Sandwich del Sur,georgia.*sur.*sandwich
+Südgeorgien und die Südlichen Sandwichinseln,sandwichinseln,South Georgia and the South Sandwich Islands,south.?georgia|sandwich,Géorgie du Sud et îles Sandwich du Sud,g[eé]org.*sud.*sandwich,Georgia del Sud e Sandwich australi,georgia.*sud.*sandwich,Islas Georgias del Sur y Sandwich del Sur,georgia.*sur.*s[aá]ndwich
 Südsudan,^s[üu]d.?sudan,South Sudan,\bs\w*.?sudan,Soudan du Sud,soudan.*sud,Sud Sudan,sudan.*sud|sud.*sudan,Sudán del Sur,^(.*sur)sud[aá]n|sud[aá]n.*sur
 Spanien,spanien,Spain,spain,Espagne,espagn[eo],Spagna,spagn(?:a|olo|ola),España,espa[nñ]
 Sri Lanka,sri.?lanka|ceylon,Sri Lanka,sri.?lanka|ceylon,Sri Lanka,sri.?lanka|ceylon,Sri Lanka,sri.?lanka|ceylon,Sri Lanka,sri.?lan[kq]|ce[yi]l[aá]n
@@ -257,7 +257,7 @@ Tokelau,tokelau,Tokelau,tokelau,Tokelau,tok[eé]l(?:au|aou|ova),Tokelau,tokela[u
 Tonga,tonga,Tonga,tonga,Tonga,tonga,Tonga,tonga,Tonga,tonga
 Trinidad und Tobago,trinidad|tobago,Trinidad and Tobago,trinidad|tobago,Trinité-et-Tobago,trinidad|tobago,Trinidad e Tobago,trinidad|tobago,Trinidad y Tobago,trinidad|tobago|trinitens
 Tunesien,tunesien,Tunisia,tunisia,Tunisie,tunisie,Tunisia,tunisi(?:a|no|na),Túnez,t[uú]ne[zc]
-Türkei,türkei,Turkey,turkey|t[üu]rk[iİ]ye,Turquie,^(?!.*île)^(?!.*ile).*(?:turquie|turc|turque|t[üu]rk[iİ]ye),Turchia,turchia|turc[oa]|t[uü]rk[iİ]ye,Turquía,turqu|^(?!.*isl)(?!.*caic).*turc|t[uü]rk[iİ]ye
+Türkei,türkei|t[üu]rk[iİ]ye,Turkey,turkey|t[üu]rk[iİ]ye,Turquie,^(?!.*île)^(?!.*ile).*(?:turquie|turc|turque|t[üu]rk[iİ]ye),Turchia,turchia|turc[oa]|t[uü]rk[iİ]ye,Turquía,turqu|^(?!.*isl)(?!.*caic).*turc|t[uü]rk[iİ]ye
 Turkmenistan,turkmen,Turkmenistan,turkmen,Turkménistan,turkm[eé]nistan,Turkmenistan,turkmen,Turkmenistán,turkmen
 Turks- und Caicosinseln,turks,Turks and Caicos Islands,turks,Îles Turques-et-Caïques,turks|[iî]le.*(?:turque|caïques|caiques),Isole Turks e Caicos,turks,Islas Turcas y Caicos,isla.*turc|caico
 Toskana,toskana,Tuscany,tuscany,,toscan[ea],,toscan[ao]|tuscany,,toscan[ao]|tuscany
@@ -276,8 +276,8 @@ Vereinigte Staaten,vereinigte.?staaten|\bu\.?s\.?a\.?\b|\bu\.?s\.?\b(?!.*islands
 Uruguay,uruguay,Uruguay,uruguay,Uruguay,uruguay,Uruguay,urugua[iy],Uruguay,urugua[iy]
 Usbekistan,usbek,Uzbekistan,uzbek,Ouzbékistan,ouzb[eé]k(?:istan)?,Uzbekistan,uzbekistan|uzbek[oa],Uzbekistán,uzbekis|uzbe[kc][oa]
 Vanuatu,vanuatu|neue.?hebriden,Vanuatu,vanuatu|new.?hebrides,Vanuatu,vanuatu|nouvelle.*h[eé]bride,Vanuatu,vanuatu|nuvole.?hebride,Vanuatu,vanuatu|nuev.?h[eé]brid
-Venezuela,venezuela,"Venezuela, Bolivarian Republic of",venezuela,Venezuela,venezuela|vénézuélien,Venezuela,venezuela,Venezuela,venezuela|venezol
-Vietnam,^(?!.*republik).*viet.?nam|^(?=.*sozialist).*viet.?nam,Viet Nam,^(?!south)(?!republic).*viet.?nam(?!.*south)|democratic.republic.of.vietnam|socialist.republic.of.viet.?nam|north.viet.?nam|viet.?nam.north,Vietnam,^(?!.*republique).*viet.?nam|^(?=.*socialist).*viet.?nam,Vietnam,^(?!.*republik).*viet.?nam|^(?=.*sozialist).*viet.?nam,Vietnam,^(?!sur)(?!rep[uú]blic).*viet.?nam(?!.*sur)|rep[uú]blic.democ.of.viet.?nam|social.*viet.?nam|viet?nam.*nort
+Venezuela,venezuela,"Venezuela, Bolivarian Republic of",venezuela,Venezuela,v[eé]n[eé]zu[eé]la|vénézuélien,Venezuela,venezuela,Venezuela,venezuela|venezol
+Vietnam,^(?!.*republik).*viet.?nam|^(?=.*sozialist).*viet.?nam,Viet Nam,^(?!south)(?!republic).*viet.?nam(?!.*south)|democratic.republic.of.vietnam|socialist.republic.of.viet.?nam|north.viet.?nam|viet.?nam.north,Vietnam,^(?!.*republique).*vi[eê]t.?nam|^(?=.*socialist).*vi[eê]t.?nam,Vietnam,^(?!.*republik).*viet.?nam|^(?=.*sozialist).*viet.?nam,Vietnam,^(?!sur)(?!rep[uú]blic).*viet.?nam(?!.*sur)|rep[uú]blic.democ.of.viet.?nam|social.*viet.?nam|viet?nam.*nort
 Britische Jungferninseln,brit.*jungferninseln,"Virgin Islands, British",^(?=.*\bu\.?\s?k).*virgin|^(?=.*brit).*virgin|^(?=.*kingdom).*virgin,Îles Vierges britanniques,[îi]les.*vierges.*brit,Isole Vergini Britanniche,isole.*vergini.*brit,Islas Vírgenes Británicas,isla.*v[ií]rgen.*brit
 "Virgin Islands, U.S.",^(?=.*\bu\.?\s?s).*virgin|^(?=.*states).*virgin|amer.*jungferninseln,"Virgin Islands, U.S.",^(?=.*\bu\.?\s?s).*virgin|^(?=.*states).*virgin,Îles Vierges des États-Unis,[îi]les.*vierges.*(?:\bu.?s.?\b|[eé]tats.?unis|am[eé]ri),Isole Vergini Americane,isole.*vergini.*(?:\bu.?s.?\b|usa|stati.uniti|americ),Islas Vírgenes de los Estados Unidos,isla.*v[ií]rgen.*(?:\bu.?s.?\b|usa|estad.*unid|am[eé]ric|\bee.?\b)
 Wallis und Futuna,futuna|wallis,Wallis and Futuna,futuna|wallis,Wallis-et-Futuna,futuna|wallis,Wallis e Futuna,futuna|wallis,Wallis y Futuna,futuna|wallis

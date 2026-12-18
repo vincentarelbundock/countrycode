@@ -1,3 +1,4 @@
+import pytest
 from custom_strategies_polars import (
     build_invalid_code,
     build_valid_code,
@@ -6,6 +7,8 @@ from custom_strategies_polars import (
 from hypothesis import example, given
 
 from countrycode import countrycode
+
+pytest.importorskip("polars")
 
 
 @given(code_param=build_valid_code("iso3c"))

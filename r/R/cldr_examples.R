@@ -2,7 +2,7 @@
 #'
 #' \itemize{
 #'   \item Code: CLDR code
-#'   \item Example: French Southern Territories in different languages
+#'   \item Example: French Southern and Antarctic Lands, missing if untranslated
 #' }
 #' @docType data
 #' @keywords datasets

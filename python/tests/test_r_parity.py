@@ -55,9 +55,10 @@ def test_warn_and_case_insensitive_exact_matching():
 
 
 def test_multiple_destinations_fill_missing_values():
-    expected = CONVERSIONS_BY_CODE["country.name"]["iso3c"]["Serbia"]
+    expected = CONVERSIONS_BY_CODE["country.name"]["iso3c"]["Greenland"]
     assert (
-        countrycode("Serbia", "country.name", ["cowc", "iso3c"], warn=False) == expected
+        countrycode("Greenland", "country.name", ["cowc", "iso3c"], warn=False)
+        == expected
     )
 
 

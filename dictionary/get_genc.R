@@ -1,11 +1,20 @@
 source("dictionary/utilities.R")
 
-# Check https://geonames.nga.mil/gns/html/countrycodes.html quarterly for the latest XLSX url
-url <- 'https://geonames.nga.mil/geonames/GNSSearch/GNSDocs/xlsdocs/GENC_ED3U17_GEC_XWALK.xlsx'
-
-tmp <- tempfile(fileext = ".xlsx")
-download.file(url, tmp, mode = "wb")
-genc <- readxl::read_excel(tmp, sheet = 'Codes_for_GE_Names', skip = 2)
+# NGA publishes the GENC/GEC crosswalk on the GNS reference page.
+# https://geonames.nga.mil/geonames/GNSHome/reference.html
+# GENC_XLSX can point to a local copy of the official workbook.
+path <- Sys.getenv("GENC_XLSX")
+if (!nzchar(path)) {
+  url <- "https://geonames.nga.mil/geonames/GNSSearch/GNSDocs/xlsdocs/GENC_ED3U26_GEC_XWALK.xlsx"
+  path <- tempfile(fileext = ".xlsx")
+  download.file(url, path, mode = "wb")
+}
+genc <- readxl::read_excel(
+  path,
+  sheet = "Codes_for_GE_Names",
+  skip = 2,
+  col_types = "text"
+)
 
 bad <- c(
   'AKROTIRI',
@@ -68,5 +77,13 @@ genc <- data.frame(
   genc3n = genc[["Numeric Code"]]
 )
 genc <- subset(genc, !country %in% bad)
-stopifnot(identical("NA", genc$genc2c[tolower(genc$country) == "namibia"]))
+stopifnot(
+  nrow(genc) >= 240,
+  !anyNA(genc),
+  all(grepl("^[0-9]{1,3}$", genc$genc3n)),
+  identical("NA", genc$genc2c[tolower(genc$country) == "namibia"])
+)
+genc$genc3n <- sprintf("%03d", as.integer(genc$genc3n))
+stopifnot(!any(vapply(genc, anyDuplicated, integer(1)) > 0))
+invisible(index_codes(genc))
 write_codes(genc, "dictionary/data_genc.csv")

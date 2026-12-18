@@ -75,6 +75,9 @@ for (name in setdiff(names(pan), c(key, "year"))) {
 historical <- latest$p4.name %in% c("Prussia", "Serbia and Montenegro")
 latest[historical, c("p4n", "p4c", "p5n", "p5c")] <- NA
 latest$vdem[latest$vdem.name %in% "Czechoslovakia"] <- NA
+# CoW 2024 reuses 345 for Serbia from 2006. Retain YUG as a historical
+# alphabetic code, but give the numeric origin to its most recent holder.
+latest$cown[latest$cowc %in% "YUG" & latest$cown %in% 345] <- NA_real_
 cs <- join_codes(cs, latest)
 
 priority <- c(
@@ -135,8 +138,22 @@ write_codes(
 write_codes(pan, "dictionary/codelist_panel_without_cldr.csv")
 
 # Export the same tables and supplementary data for the Python package.
-load("r/data/countryname_dict.rda")
-load("r/data/cldr_examples.rda")
+source("dictionary/get_countryname_dict.R", local = TRUE)
+codes <- grep("^cldr[.]", names(cs), value = TRUE)
+stopifnot(
+  all(grepl("^cldr[.](name|short|variant)[.]", codes)),
+  sum(cs$iso2c %in% "TF") == 1L
+)
+cldr_examples <- data.frame(
+  Code = codes,
+  Example = unlist(cs[cs$iso2c %in% "TF", codes], use.names = FALSE)
+)
+save(
+  cldr_examples,
+  file = "r/data/cldr_examples.rda",
+  compress = "xz",
+  version = 2
+)
 output <- "python/countrycode/data"
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 for (name in c(

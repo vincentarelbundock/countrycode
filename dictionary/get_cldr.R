@@ -1,114 +1,69 @@
 source("dictionary/utilities.R")
 
-# This script will get the most recently released version of the CLDR full JSON
-# set of localized country names and variants
-
-# warn if not running in an UTF-8 locale
-if (!l10n_info()$`UTF-8`) {
-  warning('Running in a non-UTF-8 locale!')
-}
-
-##############
-#  download  #
-##############
-
-# get the zip URL for the most recent release and download to a temp file
-full_url <- 'https://api.github.com/repos/unicode-cldr/cldr-localenames-full/releases/latest'
-full_zip_url <- jsonlite::fromJSON(full_url)$zipball_url
-zipfile <- tempfile(fileext = '.zip')
-download.file(full_zip_url, zipfile, mode = "wb")
-
-# unzip only the files named 'territories.json'
-filelist <- utils::unzip(zipfile, list = TRUE)
-filelist <- filelist$Name[grep('/territories.json$', filelist$Name)]
-filelist <- utils::unzip(
-  zipfile,
-  files = filelist,
-  overwrite = TRUE,
-  exdir = tempdir()
+# Unicode publishes the full locale data in unicode-org/cldr-json.
+version <- "49.0.0"
+url <- sprintf(
+  "https://registry.npmjs.org/cldr-localenames-full/-/cldr-localenames-full-%s.tgz",
+  version
 )
+archive <- Sys.getenv("CLDR_ARCHIVE")
+if (!nzchar(archive)) {
+  archive <- tempfile(fileext = ".tgz")
+  download.file(url, archive, mode = "wb")
+}
+files <- grep(
+  "^package/main/[A-Za-z0-9-]+/territories[.]json$",
+  untar(archive, list = TRUE),
+  value = TRUE
+)
+stopifnot("package/main/en/territories.json" %in% files)
+root <- tempfile()
+dir.create(root)
+untar(archive, files = files, exdir = root)
 
-###########
-#  parse  #
-###########
 
-get_names <- function(filename) {
-  language <- gsub("-", "_", basename(dirname(filename)))
-  x <- jsonlite::fromJSON(filename)[[1]][[1]]$localeDisplayNames$territories
-  codes <- sub("-alt-.*", "", names(x))
-  variant <- ifelse(
-    grepl("-alt-", names(x)),
-    sub(".*-alt-", "", names(x)),
-    "name"
-  )
-  out <- data.frame(iso2c = sort(unique(codes), method = "radix"))
-  defaults <- unlist(x, use.names = TRUE)[out$iso2c]
-  for (v in unique(variant)) {
-    rows <- variant == v
-    values <- unlist(x[rows], use.names = FALSE)[match(out$iso2c, codes[rows])]
-    # Fall back to the ordinary territory name for missing variants.
-    missing <- is.na(values)
-    values[missing] <- defaults[missing]
-    out[[paste("cldr", v, language, sep = ".")]] <- values
+# Match by territory ID even when the English display name changes.
+# Keep the existing territory scope (Kosovo plus ISO except FM, MF and UM).
+ids <- sort(
+  c(
+    setdiff(read_codes("dictionary/data_iso.csv")$iso2c, c("FM", "MF", "UM")),
+    "XK"
+  ),
+  method = "radix"
+)
+stopifnot(!anyNA(ids), !anyDuplicated(ids), all(c("TF", "NA") %in% ids))
+get_names <- function(file) {
+  locale <- basename(dirname(file))
+  language <- tolower(chartr("-", "_", locale))
+  data <- jsonlite::fromJSON(file.path(root, file))$main[[
+    locale
+  ]]$localeDisplayNames$territories
+  stopifnot(length(data) > 0)
+  values <- unlist(data)
+  ordinary <- unname(values[ids])
+  out <- list(name = ordinary)
+  for (variant in c("short", "variant")) {
+    alt <- unname(values[paste0(ids, "-alt-", variant)])
+    alt[is.na(alt)] <- ordinary[is.na(alt)]
+    out[[variant]] <- alt
   }
+  names(out) <- paste("cldr", names(out), language, sep = ".")
   out
 }
 
-cldr <- Reduce(
-  function(x, y) merge(x, y, by = "iso2c", all = TRUE),
-  lapply(filelist, get_names)
+# Prefer the base locale to a regional duplicate, and ordinary to short
+# or variant when they are identical. Keep gaps in partial translations.
+locales <- basename(dirname(files))
+columns <- do.call(
+  c,
+  lapply(files[order(locales, method = "radix")], get_names)
 )
-unlink(filelist)
-unlink(zipfile)
-
-#######################
-#  clean and combine  #
-#######################
-
-bad <- c(
-  "Ascension Island",
-  "Clipperton Island",
-  "Diego Garcia",
-  "Ceuta & Melilla",
-  "European Union",
-  "Eurozone",
-  "Micronesia",
-  "Canary Islands",
-  "St. Martin",
-  "Outlying Oceania",
-  "Tristan da Cunha",
-  "U.S. Outlying Islands",
-  "United Nations",
-  "Unknown Region",
-  "Pseudo-Accents",
-  "Pseudo-Bidi"
-)
-
-cldr <- subset(
-  cldr,
-  nchar(iso2c) <= 2 & !cldr.name.en %in% bad & !cldr.name.af %in% c("XA", "XB")
-)
-cldr$iso2c <- NULL
-names(cldr) <- tolower(names(cldr))
-stopifnot(!anyDuplicated(names(cldr)))
-cldr <- cldr[order(names(cldr))]
-cldr <- cldr[!duplicated(as.list(cldr))]
-
-example <- cldr[
-  cldr$cldr.name.en == "French Southern Territories",
-  -1,
-  drop = FALSE
+stopifnot(!anyDuplicated(names(columns)))
+columns <- columns[
+  !duplicated(columns) & !vapply(columns, function(x) all(is.na(x)), logical(1))
 ]
-stopifnot(nrow(example) == 1L)
-cldr_examples <- data.frame(
-  Code = names(example),
-  Example = unlist(example, use.names = FALSE)
-)
-save(
-  cldr_examples,
-  file = "r/data/cldr_examples.rda",
-  compress = "xz",
-  version = 2
-)
+cldr <- as.data.frame(columns[sort(names(columns), method = "radix")])
 cldr$country <- cldr$cldr.name.en
+stopifnot(!anyDuplicated(cldr$country), !anyNA(cldr$country))
+invisible(index_codes(cldr))
 write_codes(cldr, "dictionary/data_cldr.csv")

@@ -13,7 +13,7 @@
 
 `countrycode` is available for both R and Python. The two packages share
 the same country-code dictionary and convert country names and codes
-across more than 40 coding schemes and 600 country-name variants.
+across more than 40 coding schemes and over 600 country-name variants.
 
 If you use `countrycode` in your research, we would be very grateful if
 you could cite our paper:
@@ -37,7 +37,7 @@ country names to a coding scheme.
 
 The R and Python packages provide a `countrycode()` function backed by a
 shared dictionary. It converts between more than 40 country coding
-schemes and 600 country-name variants in different languages and
+schemes and over 600 country-name variants in different languages and
 formats. Regular-expression matching supports conversion from long
 country names such as “Sri Lanka,” and destination fields include
 regional groupings.
@@ -126,6 +126,15 @@ countrycode(
 )
 # ['SRB', 'Unknown']
 ```
+
+## Dictionary updates
+
+Country names, translations, codes, and classifications follow their upstream
+sources and may change between releases. Some translations are available for
+only a subset of countries. `countryname()` looks up current aliases first,
+then tries English regular expressions. Historical spellings can go unmatched
+or resolve to a different country. For reproducible conversions, pin the
+package version and prefer standard codes when available.
 
 ## Supported codes
 

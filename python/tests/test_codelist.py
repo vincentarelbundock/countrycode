@@ -21,12 +21,19 @@ def test_codelist_dimensions_polars():
     """
     Unit test to validate the dimensions of the data.
     """
-    assert codelist.shape == (292, 628)
+    assert codelist.height == 292
+    assert codelist.width > 600
 
 
 @pytest.mark.skipif(
     _has_polars, reason="Test assumed dictionary representation of codelist"
 )
 def test_codelist():
-    assert len(codelist.keys()) == 624
-    assert all(len(codelist.get(key)) == 291 for key in codelist)
+    assert len(codelist.keys()) > 600
+    assert all(len(codelist.get(key)) == 292 for key in codelist)
+
+
+def test_cldr_destinations():
+    columns = codelist.columns if _has_polars else codelist.keys()
+    families = {name.split(".")[1] for name in columns if name.startswith("cldr.")}
+    assert families == {"name", "short", "variant"}

@@ -1,5 +1,6 @@
 # ITU-T E.164 country codes for telecommunication
 # https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.164D-11-2011-MSW-E.doc
+# Kosovo +383 was added in ITU Operational Bulletin 1123 (2017).
 telephone <- read.csv(
   "dictionary/data_telephone.csv",
   na.strings = "",

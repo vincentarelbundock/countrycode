@@ -121,6 +121,7 @@ def load_cldr_examples(
 
     The dataset associates CLDR field codes with example country names and is
     useful for choosing among the hundreds of ``cldr.*`` destinations.
+    Examples are missing when a locale lacks a translation for the sample territory.
 
     Args:
         as_type: Output representation: ``"dict"``, ``"pandas"``, or

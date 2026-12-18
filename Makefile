@@ -8,6 +8,7 @@ help:  ## Display this help screen
 
 dictionary: ## rebuild R and Python dictionaries from local sources using base R
 	Rscript --vanilla scripts/build-dictionary.R
+	@if git cat-file -e HEAD:r/data/codelist.rda 2>/dev/null; then Rscript --vanilla scripts/audit-dictionary.R; fi
 
 r-document:  ## generate R package documentation
 	Rscript -e "devtools::document('r')"

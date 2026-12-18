@@ -44,7 +44,7 @@
 #'
 #' - `cldr.*`: 600+ country name variants from the UNICODE CLDR project (e.g., "cldr.short.en").
 #'   Inspect the [`cldr_examples`][countrycode::cldr_examples] data.frame for a full list of
-#'   available country names and examples.
+#'   available country names and examples. Some locales have partial coverage.
 #' - `ar5`: IPCC's regional mapping used both in the Fifth Assessment Report
 #'              (AR5) and for the Reference Concentration Pathways (RCP)
 #' - `continent`: Continent as defined in the World Bank Development Indicators
@@ -88,7 +88,9 @@
 #' includes a reconciled dataset in panel format,
 #' [`codelist_panel`][countrycode::codelist_panel]. Instead of converting code, we recommend
 #' that users dealing with panel data "left-merge" their data into this panel
-#' dictionary.
+#' dictionary. CoW 2024 assigns numeric code 345 to Yugoslavia (YUG) through
+#' 2005 and Serbia (SRB) from 2006. In the cross-section, 345 identifies
+#' Serbia. Yugoslavia retains YUG and has no cross-sectional numeric CoW code.
 #'
 #' @docType data
 #' @keywords datasets

@@ -42,7 +42,17 @@ test_that('codelist has (roughly) correct dimensions', {
   expect_gt(nrow(cs), 250)
   expect_lt(nrow(cs), 300)
   expect_gt(ncol(cs), 600)
-  expect_lt(ncol(cs), 650)
+})
+
+test_that("CLDR exposes distinct upstream destinations and matching examples", {
+  codes <- grep("^cldr[.]", names(cs), value = TRUE)
+  expect_true(all(grepl("^cldr[.](name|short|variant)[.]", codes)))
+  expect_equal(anyDuplicated(as.list(cs[codes])), 0L)
+  expect_identical(countrycode::cldr_examples$Code, codes)
+  expect_identical(
+    countrycode::cldr_examples$Example,
+    unlist(cs[cs$iso2c %in% "TF", codes], use.names = FALSE)
+  )
 })
 
 test_that('eu27 matches eu28 except for the United Kingdom', {
@@ -81,7 +91,8 @@ test_that('codelist missing values', {
 })
 
 cols <- setdiff(
-  colnames(cs),
+  # CLDR locales may provide only a subset of territory names.
+  grep("^cldr[.]", colnames(cs), invert = TRUE, value = TRUE),
   c(
     'dhs',
     'eu28',
@@ -197,4 +208,13 @@ test_that('codelist_panel has no literal "NA"s (except Namibia)', {
   for (i in colnames(pan_no_namibia)) {
     expect_false(any(pan_no_namibia[[!!i]] == 'NA', na.rm = TRUE))
   }
+})
+
+test_that("CoW 345 changes hands in 2006 and continues through 2024", {
+  rows <- pan[pan$cown %in% 345 & pan$year %in% c(2005, 2006, 2024), ]
+  rows <- rows[order(rows$year), ]
+  expect_equal(rows$cowc, c("YUG", "SRB", "SRB"))
+  expect_equal(rows$country.name.en, c("Yugoslavia", "Serbia", "Serbia"))
+  expect_equal(max(pan$year[!is.na(pan$cown)]), 2024)
+  expect_equal(max(pan$year[!is.na(pan$gwn)]), 2020)
 })

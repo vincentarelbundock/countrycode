@@ -2,36 +2,21 @@ source("dictionary/refresh.R")
 
 url <- "https://www.iana.org/domains/root/db"
 domains <- rvest::html_table(xml2::read_html(url))[[1]]
+# Include eligible country codes, as in previous editions. Exclude reserved
+# .gb (the UK uses .uk), the EU, the USSR and Ascension Island.
 domains <- subset(
   domains,
-  Type == "country-code" &
-    grepl("^\\.[a-zA-Z]{2}$", Domain) &
-    !Domain %in% c(".eu", ".su", ".ac") &
-    `TLD Manager` != "Retired" &
-    !grepl("^Reserved", `TLD Manager`)
+  Type == "Country Code" &
+    Status %in% c("Active", "Eligible") &
+    grepl("^\\.[a-z]{2}$", TLD) &
+    !TLD %in% c(".gb", ".eu", ".su", ".ac")
 )
-codes <- substring(domains$Domain, 2)
-country <- english_name(toupper(codes), "iso2c")
-
-# IANA sometimes assigns a domain that differs from the ISO code.
-lookup_domain <- function(code) {
-  doc <- xml2::read_html(paste0(url, "/", code, ".html"))
-  comment <- xml2::xml_text(xml2::xml_find_first(
-    doc,
-    '//*[@id="body"]/article/main/comment()[1]'
-  ))
-  if (!grepl("designated for ", comment)) {
-    return(NA_character_)
-  }
-  sub(".*designated for (.*)\\).*", "\\1", comment)
-}
-missing <- is.na(country)
-if (any(missing)) {
-  country[missing] <- english_name(vapply(
-    codes[missing],
-    lookup_domain,
-    character(1)
-  ))
-}
-out <- data.frame(country, cctld = domains$Domain)
-write_codes(out[!is.na(country), ], "dictionary/data_cctld.csv")
+codes <- toupper(substring(domains$TLD, 2))
+codes[codes == "UK"] <- "GB"
+country <- english_name(codes, "iso2c")
+stopifnot(length(country) > 240, !anyNA(country), !anyDuplicated(country))
+out <- data.frame(country, cctld = domains$TLD)
+write_codes(
+  out[order(out$cctld, method = "radix"), ],
+  "dictionary/data_cctld.csv"
+)

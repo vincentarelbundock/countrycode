@@ -1,4 +1,4 @@
-import polars as pl
+import pytest
 from fixture_data import CONVERSIONS_BY_CODE
 
 from countrycode import countrycode
@@ -42,13 +42,6 @@ def test_readme_examples():
         destination="iso3c",
     ) == ["CAN", "USA", "DZA"]
 
-    # Example 3: Convert using Polars Series
-    result = countrycode(
-        pl.Series(["DZA", "CAN", "USA"]), origin="iso3c", destination="cldr.short.fr"
-    )
-    assert isinstance(result, pl.Series)
-    assert result.to_list() == ["Algérie", "Canada", "É.-U."]
-
     # Example 4: Convert ISO3C to ISO numeric
     assert countrycode(["DZA", "CAN", "USA"], origin="iso3c", destination="iso3n") == [
         12,
@@ -70,3 +63,13 @@ def test_readme_examples():
     assert countrycode(["Algerien"], origin="country.name.de", destination="iso3c") == [
         "DZA"
     ]
+
+
+def test_readme_polars_series():
+    pl = pytest.importorskip("polars")
+    # Example 3: Convert using Polars Series
+    result = countrycode(
+        pl.Series(["DZA", "CAN", "USA"]), origin="iso3c", destination="cldr.short.fr"
+    )
+    assert isinstance(result, pl.Series)
+    assert result.to_list() == ["Algérie", "Canada", "É.-U."]

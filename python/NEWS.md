@@ -2,6 +2,27 @@
 
 ## Development
 
+* Update Correlates of War through 2024 and Gleditsch–Ward through 2020.
+  CoW numeric code 345 now identifies Serbia in the cross-section. The panel
+  retains Yugoslavia (YUG) through 2005 and Serbia (SRB) from 2006.
+* Update Unicode CLDR to 49. Add 139 destinations and remove three absent
+  from this release (`cldr.name.cu`, `cldr.short.vai`, `cldr.variant.yi`).
+  The 691 CLDR destinations cover ordinary, short, and variant names.
+  Missing translations remain empty in partially translated locales.
+* Rebuild `countryname()` aliases from the current dictionaries. Historical
+  spellings may go unmatched or resolve differently through English regexes.
+* Preferred English names now include Türkiye, French Southern and Antarctic Lands,
+  Heard Island & McDonald Islands, and St. Helena, Ascension & Tristan da Cunha.
+* Refresh World Bank regions, add Kosovo's telephone code 383, remove the
+  retired .an domain, and add IMF codes for Andorra, Liechtenstein, Puerto
+  Rico and Tuvalu.
+* Recognize Naoero as Nauru in English and Spanish (#388, #390).
+  Require whole words when matching India, France, and Holland in English
+  to avoid false matches such as Indiana.
+* Build both packages' dictionaries offline with base R. The build checks
+  every Python export against its R table and reports changes to country
+  codes, classifications, translations, and name recognition.
+
 * Require Python 3.11 or later.
 * Raise `TypeError` for invalid custom dictionary column types.
 * Updated the built-in country-code dictionary and synchronized its compressed

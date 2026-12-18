@@ -1,7 +1,7 @@
 source("dictionary/refresh.R")
 
 x <- world_bank_countries()
-automatic <- data.frame(country = x$name, region = x$region.value)
+automatic <- data.frame(country = x$name, region = trimws(x$region.value))
 automatic <- unique(na.omit(automatic[order(x$iso2Code), ]))
 
 # Supplement the API for places outside the World Bank classification.
@@ -58,12 +58,12 @@ regions <- c(
   "Tokelau" = "East Asia & Pacific",
   "Tuscany" = "Europe & Central Asia",
   "Two Sicilies" = "Europe & Central Asia",
-  "United Arab Republic" = "Middle East & North Africa",
+  "United Arab Republic" = "Middle East, North Africa, Afghanistan & Pakistan",
   "Republic of Vietnam" = "East Asia & Pacific",
   "Wuerttemburg" = "Europe & Central Asia",
   "Wurtemberg" = "Europe & Central Asia",
-  "Yemen Arab Republic" = "Middle East & North Africa",
-  "Yemen People's Republic" = "Middle East & North Africa",
+  "Yemen Arab Republic" = "Middle East, North Africa, Afghanistan & Pakistan",
+  "Yemen People's Republic" = "Middle East, North Africa, Afghanistan & Pakistan",
   "Yugoslavia" = "Europe & Central Asia",
   "Zanzibar" = "Sub-Saharan Africa"
 )
