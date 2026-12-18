@@ -2,6 +2,11 @@
 
 ## Development
 
+* With `date`, origin and destination schemes without historical records
+  now use their static codes. Gaps in dated schemes still return missing
+  values. For example, CoW `RUS` in 2000 now returns ISO3 `RUS` in both
+  modes. In 1980 only legacy mode maps the Soviet Union to ISO3 `RUS`.
+
 * **Backward compatibility for undated conversions.** `countrycode()`
   defaults to `mode = "legacy"`. The new mapping logic leaves all ten
   public dictionary files unchanged compared with `main` at `5c70db1`.

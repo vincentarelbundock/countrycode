@@ -338,3 +338,27 @@ def test_dataframe_dates():
     assert countrycode(
         ["GDR"] * 2, "gwc", "gwn", date=pd.to_datetime(["1990-10-02", None]), warn=False
     ) == [265, None]
+
+
+def test_static_fallback_with_dates(tmp_path):
+    path = tmp_path / "matches.csv"
+    codes = ["RUS"] * 3
+    years = [1980, 2000, None]
+    assert countrycode(
+        codes, "cowc", "iso3c", date=years, decisions=path, warn=False
+    ) == ["RUS", "RUS", None]
+    with path.open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert [r["lossy"] for r in rows[:2]] == ["TRUE", "FALSE"]
+    assert countrycode(
+        codes, "cowc", "iso3c", date=years, mode="strict", warn=False
+    ) == [None, "RUS", None]
+    assert (
+        countrycode(
+            "USR", "p4c", ["iso3c", "p5c"], date=1980, mode="strict", warn=False
+        )
+        == "USR"
+    )
+    assert countrycode(
+        ["CA", "CA"], "iso2c", "iso3c", date=[date(2000, 1, 1), None], warn=False
+    ) == ["CAN", None]

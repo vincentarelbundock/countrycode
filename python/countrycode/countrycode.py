@@ -402,9 +402,11 @@ def countrycode(
 
     Note:
         Use date for documented CoW, Polity IV/V, V-Dem and Gleditsch-Ward
-        coverage. Ties, gaps and unsupported dated schemes give missing
-        results. Annual records cannot resolve an exact day. The dated,
-        strict and CSV options require the built-in matcher. Edit only
+        coverage. Schemes without dated assignments use static codes, which
+        do not establish historical validity. Ties, gaps in dated coverage
+        and missing dates give missing results. Annual records cannot
+        resolve an exact day. The dated, strict and CSV options require
+        the built-in matcher. Edit only
         the override column of a decisions CSV. Blank accepts the result
         and <NA> clears it before the next destination is tried.
     """

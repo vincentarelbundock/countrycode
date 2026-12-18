@@ -194,6 +194,7 @@ class Index:
         self.compiled = {}
         self.parents = {}
         self.changes = defaultdict(list)
+        self.timed_fields = set()
         self.decoders = defaultdict(list)
         self.encoders = defaultdict(list)
         self.bounds = defaultdict(list)
@@ -248,6 +249,7 @@ class Index:
                     elif kind == "ambiguous":
                         self.disputed[key].append(Interval(row, action, *limits))
                     elif kind in ("annual", "period", "timeless"):
+                        self.timed_fields.add(field)
                         if action != "encode":
                             self.decoders[key].append(Interval(row, kind, *limits))
                         if action != "decode":
@@ -306,16 +308,18 @@ class Index:
 
     def candidates(self, value, origin, patterns, lookup, w, mode):
         key = origin, normalize(value)
+        static = not w or origin not in self.timed_fields
         if any(
             span.kind == "timeless"
-            or (w is None and span.kind == "static")
+            or (static and span.kind == "static")
             or (w is not None and span.kind == "period" and span.coverage(w)[1])
             for span in self.disputed.get(key, ())
         ):
             return None, None
         if patterns is None:
-            if not w:
-                return lookup.get(key[1], []), None
+            if static:
+                # A static origin leaves the whole window for the destination.
+                return lookup.get(key[1], []), (w.days, w.days) if w else None
             spans = self.decoders.get(key, ())
         else:
             spans = []
@@ -359,8 +363,6 @@ class Index:
         return lo, hi
 
     def timed(self, row, dest, mode, w, days):
-        if dest == "country.name.en":
-            return self.cell(row, dest, mode)
         direct = self.encoders.get((dest, row), ())
         available = days
         evidence = []
@@ -416,7 +418,7 @@ class Index:
         # Reverse the public result, preserving the source spelling only in the CSV.
         value = coerce_numeric(r.value)
         key = normalize(value)
-        if w:
+        if w and dest in self.timed_fields:
             rows, _ = self.candidates(value, dest, None, {}, w, mode)
         else:
             rows = self.exact(
@@ -440,7 +442,7 @@ class Index:
                 "unmatched",
                 "Unknown input" if not w else "No dated origin code",
             )
-        if w:
+        if w and dest in self.timed_fields:
             return self.timed(rows[0], dest, mode, w, days)
         if len(rows) == 1:
             return self.cell(rows[0], dest, mode)

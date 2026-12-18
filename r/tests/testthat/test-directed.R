@@ -397,3 +397,53 @@ test_that("unnamed custom matches must point to a decision file", {
     "named vector or an existing decision CSV"
   )
 })
+
+test_that("static fallback respects dates, identity and reverse lookups", {
+  path <- tempfile()
+  codes <- rep("RUS", 3)
+  years <- c(1980, 2000, NA)
+  expect_equal(
+    countrycode(
+      codes,
+      "cowc",
+      "iso3c",
+      date = years,
+      decisions = path,
+      warn = FALSE
+    ),
+    c("RUS", "RUS", NA)
+  )
+  expect_equal(read.csv(path)$lossy[1:2], c(TRUE, FALSE))
+  expect_equal(
+    countrycode(
+      codes,
+      "cowc",
+      "iso3c",
+      date = years,
+      mode = "strict",
+      warn = FALSE
+    ),
+    c(NA, "RUS", NA)
+  )
+  expect_equal(
+    countrycode(
+      "USR",
+      "p4c",
+      c("iso3c", "p5c"),
+      date = 1980,
+      mode = "strict",
+      warn = FALSE
+    ),
+    "USR"
+  )
+  expect_equal(
+    countrycode(
+      c("CA", "CA"),
+      "iso2c",
+      "iso3c",
+      date = as.Date(c("2000-01-01", NA)),
+      warn = FALSE
+    ),
+    c("CAN", NA)
+  )
+})

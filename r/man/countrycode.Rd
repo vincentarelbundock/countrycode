@@ -89,8 +89,10 @@ please see the documentation for the \code{\link{codelist}} conversion
 dictionary.
 
 Use \code{date} to distinguish assignments in CoW, Polity IV/V, V-Dem and
-Gleditsch-Ward. Ties, gaps and unsupported dated schemes give missing
-results. For a reconciled country-year table see \link{codelist_panel}.
+Gleditsch-Ward. Each scheme without dated assignments uses its static
+codes. These codes do not establish historical validity. Ties, gaps in
+dated coverage and missing dates give missing results.
+For a reconciled country-year table see \link{codelist_panel}.
 The dated, strict and CSV options require the built-in matcher.
 To override one decision, edit the CSV's \code{override} column and pass its
 path to \code{custom_match}. Blank accepts the result and \verb{<NA>} clears it
