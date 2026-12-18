@@ -103,20 +103,30 @@ class Interval(NamedTuple):
 
 def winner(intervals, w, allowed, bounds=None):
     """Union day sets per candidate. Annual evidence never votes against days."""
+    return _choose(
+        (
+            (span, bounds.get(span.key, allowed) if bounds else allowed)
+            for span in intervals
+        ),
+        w,
+    )
+
+
+def _choose(evidence, w):
     certain, possible = defaultdict(int), defaultdict(int)
-    annual = set()
-    for span in intervals:
+    annual = {}
+    for span, limits in evidence:
         pair = span.coverage(w)
-        limits = allowed if not bounds else bounds.get(span.key, allowed)
         if pair is None and limits[1]:
-            annual.add(span.key)
+            lo, hi = annual.get(span.key, (0, 0))
+            annual[span.key] = lo | limits[0], hi | limits[1]
         elif pair and pair[1] & limits[1]:
             certain[span.key] |= pair[0] & limits[0]
             possible[span.key] |= pair[1] & limits[1]
     if not possible:
         if len(annual) == 1:
             key = next(iter(annual))
-            limits = bounds.get(key, allowed) if bounds else allowed
+            limits = annual[key]
             return (key, limits) if limits[0] else (None, None)
         return None, None if annual else (0, 0)
     best = max(certain, key=lambda k: certain[k].bit_count())
@@ -315,20 +325,31 @@ class Index:
     def timed(self, row, dest, mode, w, days):
         if dest == "country.name.en":
             return self.cell(row, dest, mode)
-        spans = self.encoders.get((dest, row), ())
-        method, reason = "direct", ""
+        direct = self.encoders.get((dest, row), ())
+        available = days
+        evidence = []
+        methods = {}
+        blocked = None
         for policy, action, why in self.policies.get((dest, row), ()):
             if action == "reconcile" and mode == "strict":
                 continue
             lo, hi = policy.coverage(w)
             if not hi & days[1]:
                 continue
+            # Leave direct evidence outside this rule's scope intact.
+            available = available[0] & ~hi, available[1] & ~lo
             if action == "missing":
-                return Result(row, None, "blocked", why)
-            spans = self.encoders.get((dest, policy.key), ())
-            days = (days[0] & lo, days[1] & hi)
-            method, reason = action, why
-        code, covered = winner(spans, w, days)
+                blocked = why
+                continue
+            allowed = days[0] & lo, days[1] & hi
+            for span in self.encoders.get((dest, policy.key), ()):
+                evidence.append((span, allowed))
+                methods[span.key] = action, why
+        if blocked and not available[1] and not evidence:
+            return Result(row, None, "blocked", blocked)
+        evidence.extend((span, available) for span in direct)
+        code, covered = _choose(evidence, w)
+        method, reason = methods.get(code, ("direct", ""))
         if covered is None:
             return Result(row, None, "ambiguous", "No unique daily winner")
         if code is None:

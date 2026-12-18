@@ -36,7 +36,7 @@ read_edits <- function(path, origin, destinations, keys, table) {
   dates <- data$date[nzchar(data$date)]
   years <- grepl("^[0-9]{4}$", dates)
   if (
-    any(dates[years] == "0000") ||
+    any(startsWith(dates, "0000")) ||
       !all(grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", dates[!years])) ||
       anyNA(as.Date(dates[!years], format = "%Y-%m-%d"))
   ) {

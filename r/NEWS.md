@@ -6,6 +6,9 @@
   names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
   Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate
   historical assignments using available years or days.
+* Dated conversions link CoW Hesse Electoral to Gleditsch–Ward
+  Hesse-Kassel and Hesse Grand Ducal to Hesse-Darmstadt during shared
+  coverage. Each source retains its own cutoff.
 * Use `mode = "strict"` to skip reconciliations such as USSR to modern ISO
   `RUS`. Shared CoW codes still work. Use `decisions` to inspect matches
   and pass an edited CSV to `custom_match` to override individual results.

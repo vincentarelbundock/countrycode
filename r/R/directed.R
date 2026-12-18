@@ -97,58 +97,47 @@ day_winner <- function(
   if (!nrow(d)) {
     return(list())
   }
-  annual <- d$kind == "annual"
   year <- as.integer(substr(key, 1, 4))
-  restrict_to <- function(value) {
-    pair <- limits[[as.character(value)]]
-    if (is.null(pair)) eligible else pair
-  }
-  fallback <- unique(d$value[
-    annual & nchar(key) == 4L & d$first <= year & d$last >= year
-  ])
-  if (length(limits)) {
-    fallback <- fallback[vapply(
-      fallback,
-      function(v) length(restrict_to(v)[[2]]) > 0L,
-      logical(1)
-    )]
-  }
-  d <- d[
-    !annual & (is.na(d$first) | (d$first <= max(days) & d$last >= min(days))),
-  ]
-  coverage <- function(left, right, within) {
-    if (anyNA(left)) {
-      return(within)
+  annual <- scores <- list()
+  combine <- function(pair, lo, hi) {
+    if (is.null(pair)) {
+      return(list(lo, hi))
     }
-    if (length(left) == 1L) {
-      return(within[within >= left & within <= right])
-    }
-    Reduce(
-      union,
-      Map(function(a, b) within[within >= a & within <= b], left, right)
-    )
+    list(union(pair[[1]], lo), union(pair[[2]], hi))
   }
-  scores <- lapply(split(d, d$value), function(z) {
-    eligible <- restrict_to(z$value[1])
-    list(
-      coverage(z$late, z$early, eligible[[1]]),
-      coverage(z$first, z$last, eligible[[2]])
-    )
-  })
-  hi <- vapply(scores, function(z) length(z[[2]]), integer(1))
-  if (!any(hi > 0)) {
-    if (length(fallback) > 1) {
-      return(list(ambiguous = TRUE))
+  for (i in seq_len(nrow(d))) {
+    value <- as.character(d$value[i])
+    pair <- if (length(limits)) limits[[as.character(d$id[i])]]
+    if (is.null(pair)) {
+      pair <- eligible
     }
-    if (!length(fallback)) {
+    if (!length(pair[[2]])) {
+      next
+    }
+    if (d$kind[i] == "annual") {
+      if (nchar(key) == 4L && d$first[i] <= year && year <= d$last[i]) {
+        annual[[value]] <- combine(annual[[value]], pair[[1]], pair[[2]])
+      }
+      next
+    }
+    lo <- pair[[1]]
+    hi <- pair[[2]]
+    if (!is.na(d$first[i])) {
+      lo <- lo[lo >= d$late[i] & lo <= d$early[i]]
+      hi <- hi[hi >= d$first[i] & hi <= d$last[i]]
+    }
+    if (length(hi)) scores[[value]] <- combine(scores[[value]], lo, hi)
+  }
+  if (!length(scores)) {
+    if (!length(annual)) {
       return(list())
     }
-    pair <- restrict_to(fallback)
-    if (!length(pair[[1]])) {
+    if (length(annual) > 1L || !length(annual[[1]][[1]])) {
       return(list(ambiguous = TRUE))
     }
-    return(list(value = fallback, eligible = pair))
+    return(list(value = names(annual)[1], eligible = annual[[1]]))
   }
+  hi <- vapply(scores, function(z) length(z[[2]]), integer(1))
   lo <- vapply(scores, function(z) length(z[[1]]), integer(1))
   i <- which.max(lo)
   if (lo[i] <= max(0L, hi[-i])) {
@@ -368,6 +357,7 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
     out[] <- NA
     d <- idx$times[[field]]
     policies <- idx$policy[[field]]
+    groups <- list()
     if (!is.null(d)) {
       d <- d[d$method != "decode", ]
       groups <- split(seq_len(nrow(d)), d$id)
@@ -376,36 +366,54 @@ encode_values <- function(decoded, field, keys, table, strict, idx, report) {
       id <- row[i]
       days <- window_days(keys[i])
       allowed <- decoded$eligible[[i]]
+      available <- allowed
+      limits <- list()
+      rows <- groups[[as.character(id)]]
       if (!is.null(policies)) {
         for (j in which(policies$id == id)) {
           a <- policies[j, ]
           if (strict && a$method == "reconcile") {
             next
           }
+          lo <- allowed[[1]]
+          hi <- allowed[[2]]
           if (!is.na(a$first)) {
-            if (!any(allowed[[2]] >= a$first & allowed[[2]] <= a$last)) {
-              next
-            }
-            allowed <- list(
-              intersect(allowed[[1]], seq.int(a$late, a$early)),
-              intersect(allowed[[2]], seq.int(a$first, a$last))
-            )
+            lo <- lo[lo >= a$late & lo <= a$early]
+            hi <- hi[hi >= a$first & hi <= a$last]
           }
-          method[i] <- if (a$method == "missing") "blocked" else a$method
-          reason[i] <- a$reason
-          id <- as.integer(a$code)
+          if (!length(hi)) {
+            next
+          }
+          available <- list(
+            setdiff(available[[1]], hi),
+            setdiff(available[[2]], lo)
+          )
+          if (a$method == "missing") {
+            if (!length(available[[2]]) && !length(limits)) {
+              method[i] <- "blocked"
+              reason[i] <- a$reason
+            }
+            next
+          }
+          old <- limits[[a$code]]
+          limits[[a$code]] <- list(union(old[[1]], lo), union(old[[2]], hi))
+          rows <- union(rows, groups[[a$code]])
         }
       }
-      if (is.null(d) || is.na(id)) {
+      if (!length(rows)) {
         next
       }
-      j <- groups[[as.character(id)]]
-      if (!length(j)) {
-        next
-      }
-      spans <- d[j, ]
+      spans <- d[rows, ]
       spans$value <- spans$code
-      best <- day_winner(spans, keys[i], days, allowed)
+      best <- day_winner(spans, keys[i], days, available, limits)
+      if (report && length(best$value) && length(limits)) {
+        target <- spans$id[match(best$value, spans$code)]
+        rule <- which(policies$id == id & policies$code == as.character(target))
+        if (length(rule)) {
+          method[i] <- policies$method[rule[1]]
+          reason[i] <- policies$reason[rule[1]]
+        }
+      }
       if (isTRUE(best$ambiguous)) {
         amb[i] <- TRUE
       }

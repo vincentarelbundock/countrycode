@@ -23,6 +23,11 @@ append_rule <- function(file, line) {
   )
 }
 stopifnot(failed(bounds("1980-13")), failed(bounds("1981-02-29")))
+for (path in list.files("dictionary/mappings", full.names = TRUE)) {
+  # Renaming private extension keys must not change shipped records.
+  data <- readLines(path)
+  writeLines(gsub("XGCL", "XZQQ", data, fixed = TRUE), path)
+}
 original <- readLines("dictionary/mappings/entities.csv")
 writeLines(
   c(original[1], rev(original[-1])),
@@ -70,6 +75,28 @@ stopifnot(
   static_column(cs, "p4n", idx, TRUE)[prussia] == 255,
   lookup("GMY", "p4c", "country.name.en") == "Germany",
   lookup(255, "p4n", "country.name.en") == "Germany"
+)
+bad <- function(start, end) {
+  data.frame(
+    kind = "period",
+    id = 1:2,
+    scheme = "ioc",
+    method = "direct",
+    code = "ZZZ",
+    start = start,
+    end = end,
+    stringsAsFactors = FALSE
+  )
+}
+stopifnot(failed(verify_indexes(
+  bad(c("1980-07-15", "1982-03-15"), c("1982-03", "1983")),
+  cs,
+  "ioc"
+)))
+verify_indexes(
+  bad(c("1980-07-15", "1982-04-01"), c("1982-03", "1983")),
+  cs,
+  "ioc"
 )
 append_rule("codes", "USA,iso3c,OLD,TRUE,FALSE,iso,Conflicting alias,add,,,,")
 stopifnot(failed(compile_mappings(cs, raw, stage)))

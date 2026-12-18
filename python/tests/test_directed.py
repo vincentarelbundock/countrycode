@@ -151,3 +151,42 @@ def test_csv_date_keys(tmp_path):
     path.write_text("\n".join([*lines, lines[1]]))
     with pytest.raises(ValueError, match="Duplicate"):
         countrycode("RUS", "cowc", "p4c", date=1980, custom_match=path)
+
+
+def test_scoped_decisions():
+    from countrycode import codelist
+    from countrycode._directed import Index
+
+    index = Index(codelist)
+    w = window(1980)
+    for row, code, first, last in [
+        (1, "A", w.start, w.start + 181),
+        (2, "B", w.start + 182, w.end),
+    ]:
+        index.encoders["iso3c", row] = [
+            Interval(code, "timeless", None, None, None, None)
+        ]
+        index.policies["iso3c", 0].append(
+            (Interval(row, "period", first, first, last, last), "share", "test")
+        )
+
+    def convert(count):
+        days = (1 << count) - 1
+        return index.timed(0, "iso3c", "strict", w, (days, days))
+
+    assert convert(366).value == "B"
+    assert convert(366).method == "share"
+    assert convert(182).value == "A"
+    assert convert(364).method == "ambiguous"
+
+
+def test_lossy_at_same_precision(tmp_path):
+    path = tmp_path / "decisions.csv"
+    for year, lossy in [(None, "TRUE"), (1980, "FALSE")]:
+        countrycode("USR", "p4c", "cowc", date=year, decisions=path)
+        with path.open(encoding="utf8") as stream:
+            record = next(csv.DictReader(stream))
+        assert record["entity"] == "Soviet Union"
+        assert record["lossy"] == lossy
+    countrycode(["NA", "CA", None], "iso2c", "iso3c", warn=False, decisions=path)
+    assert countrycode("NA", "iso2c", "iso3c", custom_match=path) == "NAM"

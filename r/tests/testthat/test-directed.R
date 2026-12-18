@@ -190,3 +190,54 @@ test_that("decision files preserve inputs, methods and per-date overrides", {
   write.csv(rbind(rows, rows), f, row.names = FALSE)
   expect_error(countrycode("RUS", "cowc", "p4c", date = 1980, custom_match = f))
 })
+
+test_that("scoped decisions compete only over origin days", {
+  days <- window_days("1980")
+  idx <- mapping_index(codelist)
+  idx$times$iso3c <- data.frame(
+    stringsAsFactors = FALSE,
+    id = 2:3,
+    kind = "timeless",
+    method = "encode",
+    code = c("A", "B"),
+    first = NA_integer_,
+    late = NA_integer_,
+    early = NA_integer_,
+    last = NA_integer_
+  )
+  idx$policy$iso3c <- data.frame(
+    stringsAsFactors = FALSE,
+    id = 1L,
+    method = "share",
+    code = c("2", "3"),
+    first = days[c(1, 183)],
+    late = days[c(1, 183)],
+    early = days[c(182, 366)],
+    last = days[c(182, 366)],
+    reason = "test"
+  )
+  convert <- function(allowed) {
+    decoded <- list(
+      row = 1L,
+      ambiguous = FALSE,
+      eligible = list(list(allowed, allowed))
+    )
+    encode_values(decoded, "iso3c", "1980", codelist, TRUE, idx, TRUE)
+  }
+  expect_equal(convert(days)$value, "B")
+  expect_equal(convert(days[1:182])$value, "A")
+  expect_equal(convert(days)$method, "share")
+  expect_true(convert(days[1:364])$ambiguous)
+})
+
+test_that("decision files track the reverse lookup at the same precision", {
+  path <- tempfile()
+  for (year in list(NULL, 1980)) {
+    countrycode("USR", "p4c", "cowc", date = year, decisions = path)
+    report <- read.csv(path, na.strings = NULL)
+    expect_identical(report$lossy, is.null(year))
+    expect_identical(report$entity, "Soviet Union")
+  }
+  countrycode(c("NA", "CA", NA), "iso2c", "iso3c", decisions = path)
+  expect_equal(countrycode("NA", "iso2c", "iso3c", custom_match = path), "NAM")
+})

@@ -3,3 +3,5 @@ polity4,label,USSR,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
 polity5,label,USSR,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
 cow,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
 vdem,label,Russia,69,RUS,SUHH,Polity Soviet observations (#393),1923,1991
+cow,label,Hesse Electoral,51,XHEL,XHKA,GW v7 identifies CoW 273 as Hesse-Kassel (Electoral) in the overlapping years,1816,1866
+cow,label,Hesse Grand Ducal,52,XHGD,XHDA,GW v7 identifies CoW 275 as Hesse-Darmstadt (Ducal) in the overlapping years,1816,1867

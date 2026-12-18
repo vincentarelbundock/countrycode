@@ -56,3 +56,7 @@ annual:
   - [2025, RUS, cowc, country.name, null]
   - [1990, GDR, gwc, gwn, 265]
   - [1990, GDR, gwc, country.name, German Democratic Republic]
+  - [1850, HSE, cowc, gwc, HSE]
+  - [1850, HSG, cowc, gwc, HSD]
+  - [1850, HSD, gwc, cowc, HSG]
+  - [1868, HSD, gwc, cowc, null]

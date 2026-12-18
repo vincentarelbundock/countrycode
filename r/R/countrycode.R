@@ -294,6 +294,9 @@ countrycode <- function(
   path <- is.character(custom_match) &&
     length(custom_match) == 1L &&
     is.null(names(custom_match))
+  if (path && (is.na(custom_match) || !nzchar(custom_match))) {
+    stop("custom_match must be a file path")
+  }
   if (
     !directed &&
       (mode == "strict" || !is.null(date) || path || !is.null(decisions))
@@ -304,6 +307,7 @@ countrycode <- function(
     !is.null(decisions) &&
       (!is.character(decisions) ||
         length(decisions) != 1L ||
+        !is.null(names(decisions)) ||
         is.na(decisions) ||
         !nzchar(decisions))
   ) {

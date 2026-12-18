@@ -9,7 +9,31 @@ mapping <- function(name) {
     na.strings = NULL,
     encoding = "UTF-8"
   )
-  for (k in intersect(c("reason", "reference", "source"), names(x))) {
+  required <- switch(
+    name,
+    entities = "ccid label source public_row legacy_ccid note",
+    source_entities = "source source_key label ccid",
+    schemes = "scheme type origin_kind normalization",
+    aliases = "ccid origin pattern source reason",
+    codes = "ccid scheme code decode encode source reason operation expected_source expected_code expected_decode expected_encode",
+    decisions = "ccid destination action target_ccid reason reference",
+    ambiguities = "scheme code ccid reason reference",
+    source_assignments = "source selector key expected_count public_ccid ccid reason start end",
+    exclusions = "source record_key scope year scheme expected_code reason reference",
+    entity_periods = "ccid source record_key start end reason reference"
+  )
+  fields <- strsplit(required, " ", fixed = TRUE)[[1]]
+  if (
+    anyDuplicated(names(x)) ||
+      !all(fields %in% names(x)) ||
+      !all(names(x) %in% c(fields, "scope", "start", "end"))
+  ) {
+    stop("Unexpected fields in ", path)
+  }
+  for (k in intersect(
+    c("reason", "reference", "source", "ccid", "label", "source_key"),
+    names(x)
+  )) {
     if (!all(nzchar(x[[k]]))) stop("Missing ", k, " in ", path)
   }
   x
@@ -50,6 +74,9 @@ annual_runs <- function(x, fields) {
     rbind,
     lapply(fields, function(field) {
       d <- x[!is.na(x[[field]]), ]
+      if (!nrow(d)) {
+        return(NULL)
+      }
       key <- paste(d$id, d[[field]], sep = "\r")
       breaks <- diff(d$year) != 1 | key[-1] != key[-length(key)]
       first <- c(TRUE, breaks)
@@ -234,7 +261,14 @@ compile_mappings <- function(cs, raw, stage) {
   # Original snapshots only. Never use the extended public panel as evidence.
   observed <- list()
   audit <- list()
-  stopifnot(all(assignments$source %in% names(raw)))
+  panel <- names(raw)[vapply(raw, function(x) "year" %in% names(x), logical(1))]
+  stopifnot(
+    all(assignments$source %in% panel),
+    all(grepl("^[1-9][0-9]*$", assignments$expected_count)),
+    all(grepl("^[0-9]{4}$", c(assignments$start, assignments$end))),
+    all(assignments$start <= assignments$end),
+    all(periods$source %in% names(raw))
+  )
   for (s in names(raw)) {
     x <- raw[[s]]
     fields <- setdiff(names(x), c("country", "year"))
@@ -288,7 +322,8 @@ compile_mappings <- function(cs, raw, stage) {
       year = x$year,
       id = x$id
     )
-    if (length(fields)) observed[[s]] <- annual_runs(x, fields)
+    # GW's annual public snapshot is derived from its original intervals.
+    if (s != "gw" && length(fields)) observed[[s]] <- annual_runs(x, fields)
   }
   evidence <- do.call(rbind, audit)
   write_codes(
@@ -438,8 +473,29 @@ compile_mappings <- function(cs, raw, stage) {
   p <- idx(policies$ccid)
   t <- match(policies$target_ccid, reg$ccid)
   stopifnot(all(is.na(t) == (policies$action == "missing")))
-  direct <- do.call(rbind, records$rows)
-  direct <- direct[direct$kind == "encode", ]
+  compiled <- do.call(rbind, records$rows)
+  direct <- compiled[compiled$kind == "encode", ]
+  timed <- compiled[
+    compiled$kind %in%
+      c("period", "annual", "timeless") &
+      compiled$method != "decode",
+  ]
+  # Check policies against independent source assignments at the same time.
+  active <- function(id, scheme, rule) {
+    z <- timed[timed$id == id & timed$scheme == scheme, ]
+    if (rule$scope == "timeless") {
+      return(z)
+    }
+    start <- bounds(rule$start)$lo
+    end <- bounds(rule$end)$hi
+    dated <- nzchar(z$start)
+    keep <- !dated
+    if (any(dated)) {
+      keep[dated] <- bounds(z$start[dated])$lo <= end &
+        bounds(z$end[dated])$hi >= start
+    }
+    z[keep, ]
+  }
   get_cell <- function(j, k) {
     patch <- direct$code[direct$id == j & direct$scheme == k]
     if (length(patch)) patch else as.character(cs[[k]][j])
@@ -456,6 +512,19 @@ compile_mappings <- function(cs, raw, stage) {
       stop("Chained policy for ", k)
     }
     if (a$scope != "static") {
+      if (a$action != "missing") {
+        target <- active(t[i], k, a)
+        source <- active(j, k, a)
+        if (!nrow(target)) {
+          stop("Missing dated target for ", k)
+        }
+        if (
+          nrow(source) &&
+            (a$action == "reconcile" || !all(source$code %in% target$code))
+        ) {
+          stop("Conflicting dated policy for ", k)
+        }
+      }
       emit("policy", j, k, t[i], a$action, a$reason, a$start, a$end)
       next
     }
@@ -487,7 +556,7 @@ compile_mappings <- function(cs, raw, stage) {
     )
   }
   records <- do.call(rbind, records$rows)
-  verify_indexes(records, cs, reg, exact)
+  verify_indexes(records, cs, exact)
   write_reports(records, reg, cs, exact, stage)
   write_codes(mapping("exclusions"), file.path(stage, "exclusions.csv"))
   publish_index(records, cs, stage)
@@ -540,8 +609,29 @@ write_reports <- function(records, reg, cs, exact, stage) {
   )
 }
 
-verify_indexes <- function(x, cs, reg, exact) {
+verify_indexes <- function(x, cs, exact) {
   unique_keys(x[x$kind == "encode", ], c("id", "scheme"))
+  for (i in which(x$kind == "ambiguous" & x$method != "static")) {
+    z <- x[
+      x$scheme == x$scheme[i] &
+        toupper(x$code) == toupper(x$code[i]) &
+        x$kind %in% c("annual", "period", "timeless") &
+        x$method != "encode",
+    ]
+    if (!nrow(z)) {
+      next
+    }
+    if (
+      x$method[i] == "timeless" ||
+        any(z$kind == "timeless") ||
+        any(
+          bounds(z$start)$lo <= bounds(x$end[i])$hi &
+            bounds(z$end)$hi >= bounds(x$start[i])$lo
+        )
+    ) {
+      stop("Disputed code has an active decoder: ", x$scheme[i])
+    }
+  }
   for (k in exact) {
     d <- x[x$scheme == k, ]
     values <- as.character(cs[[k]])
@@ -550,14 +640,17 @@ verify_indexes <- function(x, cs, reg, exact) {
     stopifnot(
       !anyDuplicated(keys),
       !any(
-        toupper(d$code[d$kind == "ambiguous" & d$method == "static"]) %in% keys
+        toupper(d$code[
+          d$kind == "ambiguous" & d$method %in% c("static", "timeless")
+        ]) %in%
+          keys
       )
     )
   }
   # Compare every active interval, including long intervals containing
   # shorter duplicate observations. Uncertain boundaries can overlap.
-  for (kind in c("annual", "period", "timeless", "policy")) {
-    d <- x[x$kind == kind, ]
+  for (kind in c("annual", "period", "policy")) {
+    d <- x[x$kind == kind | (kind != "policy" & x$kind == "timeless"), ]
     if (!nrow(d)) {
       next
     }
