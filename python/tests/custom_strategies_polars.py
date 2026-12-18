@@ -1,6 +1,5 @@
-import string
 import os
-from typing import Optional, Union
+import string
 
 from hypothesis import strategies as st
 from hypothesis.strategies import SearchStrategy
@@ -29,7 +28,7 @@ def build_valid_code(code: str = "iso3c") -> SearchStrategy[str]:
 
 def select_filtered_row(
     column: str, column_value: str, target_col="country.name.en"
-) -> Union[Optional[int], Optional[str]]:
+) -> int | str | None:
     """
     Function to return the following operation:
     codelist.filter(pl.col(column) == column_value).item(0, target_col)

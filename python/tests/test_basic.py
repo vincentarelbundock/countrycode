@@ -1,7 +1,7 @@
-from countrycode import countrycode
 import polars as pl
-
 from fixture_data import CONVERSIONS_BY_CODE
+
+from countrycode import countrycode
 
 """
 Test to check that finding the iso3n representation of an iso3c row is

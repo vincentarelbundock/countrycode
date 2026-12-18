@@ -52,16 +52,16 @@ CountryToRegex <- function(x, warn = TRUE) {
 
 # Hack to artificially extend the temporal coverage of panel datasets using the
 # last available year
-ExtendCoverage = function(
+ExtendCoverage <- function(
   dat,
   last_year = as.numeric(format(Sys.Date(), "%Y"))
 ) {
-  out = dat
-  tmp = dat %>%
+  out <- dat
+  tmp <- dat %>%
     dplyr::filter(year == max(year))
   for (y in base::setdiff(2000:last_year, dat$year)) {
-    tmp$year = y
-    out = rbind(out, tmp)
+    tmp$year <- y
+    out <- rbind(out, tmp)
   }
   return(out)
 }

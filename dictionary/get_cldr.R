@@ -111,15 +111,15 @@ cldr <- cldr[!duplicated(as.list(cldr))]
 ########################
 
 # Save examples data.frame
-k = cldr %>%
+k <- cldr %>%
   filter(cldr.name.en == 'French Southern Territories') %>%
   t %>%
   cbind(row.names(.), .) %>%
   data.frame %>%
   setNames(c('Code', 'Example'))
-k = k[2:nrow(k), ]
-row.names(k) = NULL
-cldr_examples = k
+k <- k[2:nrow(k), ]
+row.names(k) <- NULL
+cldr_examples <- k
 save(
   cldr_examples,
   file = 'r/data/cldr_examples.rda',

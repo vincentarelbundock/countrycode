@@ -1,12 +1,11 @@
-from hypothesis import given, example
-
-from countrycode import countrycode
-
 from custom_strategies_polars import (
     build_invalid_code,
     build_valid_code,
     select_filtered_row,
 )
+from hypothesis import example, given
+
+from countrycode import countrycode
 
 
 @given(code_param=build_valid_code("iso3c"))

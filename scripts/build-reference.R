@@ -33,7 +33,9 @@ local({
   read_topic <- function(path) {
     lines <- readLines(path, warn = FALSE)
     heading <- if (length(lines)) lines[[1]] else ""
-    matched <- regmatches(heading, regexec("^= (.*) <([^>]+)>\\s*$", heading))[[1]]
+    matched <- regmatches(heading, regexec("^= (.*) <([^>]+)>\\s*$", heading))[[
+      1
+    ]]
     if (length(matched) != 3L) {
       stop("Unexpected first line in ", path, ": ", heading)
     }
@@ -149,7 +151,11 @@ local({
   # typst-doc names Python topics `<module>.<definition>`, and gives each module
   # docstring a topic of its own. A bare module summary is not a reference page,
   # so keep only the definitions.
-  is_definition <- grepl(".", vapply(py_topics, function(x) x$name, ""), fixed = TRUE)
+  is_definition <- grepl(
+    ".",
+    vapply(py_topics, function(x) x$name, ""),
+    fixed = TRUE
+  )
   for (topic in py_topics[!is_definition]) {
     unlink(topic$path)
   }

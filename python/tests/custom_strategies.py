@@ -1,8 +1,7 @@
 import csv
 import gzip
-import string
 import os
-from typing import Optional, Union
+import string
 
 from hypothesis import strategies as st
 from hypothesis.strategies import SearchStrategy
@@ -15,7 +14,7 @@ with gzip.open(data_path, "rt") as f:
     codelist = {col[0]: list(col[1:]) for col in zip(*rows)}
 
 
-def empty_string_to_null(s: str) -> Optional[str]:
+def empty_string_to_null(s: str) -> str | None:
     """
     Helper function to convert empty strings to `None`. Diract extraction from
     the `codelist` dictionary stores empty values as `""` while
@@ -53,7 +52,7 @@ def build_valid_code(code: str = "iso3c") -> SearchStrategy[str]:
 
 def select_filtered_row(
     input_column: str, column_value: str, target_col="country.name.en"
-) -> Union[Optional[int], Optional[str]]:
+) -> int | str | None:
     """
     Function to return the `target_col` row that matches the `column_value` value of `column`
     Assuming `codelist` is from the `polars` package:

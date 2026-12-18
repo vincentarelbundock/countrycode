@@ -62,7 +62,7 @@ def guess_field(codes: Any, min_similarity: float = 80) -> list[dict[str, Any]]:
         return []
     result = []
     for name, column in codelist.items():
-        available = set(value for value in column if not _is_missing(value))
+        available = {value for value in column if not _is_missing(value)}
         percent = sum(value in available for value in unique) / len(unique) * 100
         if percent >= min_similarity:
             result.append({"code": name, "percent_of_unique_matched": float(percent)})

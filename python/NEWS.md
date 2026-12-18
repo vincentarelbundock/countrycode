@@ -2,6 +2,8 @@
 
 ## Development
 
+* Require Python 3.11 or later.
+* Raise `TypeError` for invalid custom dictionary column types.
 * Updated the built-in country-code dictionary and synchronized its compressed
   CSV representation with the R package.
 * Bring `countrycode()` behavior in line with the R package: warnings,

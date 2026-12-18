@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "r" / "inst" / "extdata"
 
 

@@ -18,9 +18,9 @@ unhcr_by_region <-
 
 unhcr_no_region <-
   anti_join(
-    jsonlite::fromJSON(glue::glue(
+    jsonlite::fromJSON(
       "https://api.unhcr.org/population/v1/countries"
-    ))$items,
+    )$items,
     unhcr_by_region,
     by = c(code = "unhcr")
   ) |>

@@ -2,6 +2,7 @@ import io
 import warnings
 
 import pytest
+from fixture_data import CONVERSIONS_BY_CODE, COUNTRYNAME_BY_DESTINATION
 
 from countrycode import (
     AVAILABLE_DICTIONARIES,
@@ -13,7 +14,6 @@ from countrycode import (
     load_codelist_panel,
     load_countryname_dict,
 )
-from fixture_data import CONVERSIONS_BY_CODE, COUNTRYNAME_BY_DESTINATION
 
 
 def test_nomatch_semantics():

@@ -123,7 +123,7 @@ def test_custom_dict_validation_not_list():
         "name": ["Alpha", "Beta", "Gamma"],
     }
 
-    with pytest.raises(ValueError, match="must be a list or tuple"):
+    with pytest.raises(TypeError, match="must be a list or tuple"):
         countrycode(["A"], origin="code", destination="name", custom_dict=custom_data)
 
 

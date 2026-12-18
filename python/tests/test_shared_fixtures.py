@@ -1,7 +1,4 @@
 import pytest
-
-from countrycode import countrycode, countryname
-
 from fixture_data import (
     CONVERSIONS_BY_CODE,
     COUNTRYNAME_BY_DESTINATION,
@@ -9,6 +6,7 @@ from fixture_data import (
     NAME_VARIATIONS_BY_EXPECTED,
 )
 
+from countrycode import countrycode, countryname
 
 NAME_VARIATIONS = [
     (variation, expected)

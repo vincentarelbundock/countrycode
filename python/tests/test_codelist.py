@@ -29,4 +29,4 @@ def test_codelist_dimensions_polars():
 )
 def test_codelist():
     assert len(codelist.keys()) == 624
-    assert all(len(codelist.get(key)) == 291 for key in codelist.keys())
+    assert all(len(codelist.get(key)) == 291 for key in codelist)

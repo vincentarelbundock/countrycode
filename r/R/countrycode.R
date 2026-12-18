@@ -250,7 +250,7 @@ countrycode <- function(
     )
   }
 
-  dups = anyDuplicated(stats::na.omit(dictionary[, origin])) > 0
+  dups <- anyDuplicated(stats::na.omit(dictionary[, origin])) > 0
   if (dups) {
     stop("Countrycode cannot accept dictionaries with duplicated origin codes")
   }

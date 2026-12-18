@@ -1,12 +1,12 @@
 source(here::here('dictionary/utilities.R'))
 
-tmp = tempfile()
-url = 'https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/GEO/latest?format=TSV&lang=en'
+tmp <- tempfile()
+url <- 'https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/GEO/latest?format=TSV&lang=en'
 download.file(url, tmp, quiet = TRUE, mode = 'wb')
-eurostat = readr::read_tsv(tmp, col_names = FALSE, col_types = cols(), na = "")
+eurostat <- readr::read_tsv(tmp, col_names = FALSE, col_types = cols(), na = "")
 
-bad_code = c('EU', 'EA')
-bad_name = c(
+bad_code <- c('EU', 'EA')
+bad_name <- c(
   "Clipperton",
   "Sark",
   "Euro area (EA11-2000, EA12-2006, EA13-2007, EA15-2008, EA16-2010, EA17-2013, EA18-2014, EA19)",
@@ -17,7 +17,7 @@ bad_name = c(
   "Tibet (under the administration of China)"
 )
 
-eurostat = eurostat %>%
+eurostat <- eurostat %>%
   dplyr::rename(eurostat = X1, country = X2) %>%
   dplyr::filter(
     nchar(eurostat) == 2, # only 2 character codes are countries

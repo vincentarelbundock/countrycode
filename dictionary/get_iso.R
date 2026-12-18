@@ -1,3 +1,4 @@
+# jarl-ignore-file empty_file: The build script expects a matching scraper filename for data_iso.csv.
 ###################################
 #  this function no longer works  #
 #  but code may be reusable       #

@@ -4,7 +4,8 @@ answer <- c("Aruba", "Canada")
 test_that("no attributes", {
   dict <- data.frame(
     a = c("ar.ba", "can.da"),
-    b = c("Aruba", "Canada")
+    b = c("Aruba", "Canada"),
+    stringsAsFactors = FALSE
   )
 
   expect_warning(expect_equal(
@@ -26,7 +27,8 @@ test_that("no attributes", {
 test_that("origin_regex attribute", {
   dict <- data.frame(
     a = c("ar.ba", "can.da"),
-    b = c("Aruba", "Canada")
+    b = c("Aruba", "Canada"),
+    stringsAsFactors = FALSE
   )
   attr(dict, "origin_regex") <- "a"
 
@@ -44,7 +46,8 @@ test_that("origin_regex attribute", {
 test_that("origin_valid attribute", {
   dict <- data.frame(
     a = c("ar.ba", "can.da"),
-    b = c("Aruba", "Canada")
+    b = c("Aruba", "Canada"),
+    stringsAsFactors = FALSE
   )
   attr(dict, "origin_valid") <- "a"
   attr(dict, "origin_regex") <- "a"

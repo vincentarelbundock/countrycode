@@ -70,7 +70,7 @@ genc <-
     country = Name,
     genc2c = `2-character Code`,
     genc3c = `3-character Code`,
-    genc3n = `Numeric Code`,
+    genc3n = `Numeric Code`
   ) %>%
   dplyr::filter(!country %in% bad)
 

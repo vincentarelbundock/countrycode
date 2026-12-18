@@ -1,6 +1,6 @@
-from countrycode import countrycode
-
 from fixture_data import CONVERSIONS_BY_CODE
+
+from countrycode import countrycode
 
 try:
     import polars as pl

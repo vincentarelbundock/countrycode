@@ -156,14 +156,14 @@ def _prepare_codelist(
         )
 
     if not isinstance(result, Mapping):
-        raise ValueError(f"{source} must contain a mapping of columns.")
+        raise TypeError(f"{source} must contain a mapping of columns.")
     if not result:
         raise ValueError(f"{source} cannot be empty.")
 
     normalized: dict[str, list[Any]] = {}
     for name, values in result.items():
         if not isinstance(values, (list, tuple)):
-            raise ValueError(
+            raise TypeError(
                 f"Column '{name}' in {source} must be a list or tuple, "
                 f"got {type(values).__name__}."
             )
@@ -378,7 +378,8 @@ def countrycode(
 
     Raises:
         TypeError: If ``origin``, ``destination``, or ``sourcevar`` has an
-            unsupported shape or type.
+            unsupported shape or type, or a custom dictionary column is not
+            a list or tuple.
         ValueError: If a code field is invalid, a numeric origin receives
             non-numeric input, the custom dictionary is malformed, or
             ``nomatch`` has an incompatible length.
@@ -522,7 +523,7 @@ def countrycode(
 
     if custom_match:
         result = [
-            custom_match[value] if value in custom_match else converted
+            custom_match.get(value, converted)
             for value, converted in zip(source, result)
         ]
         all_ambiguous = {

@@ -1,5 +1,7 @@
 import os
+
 import pytest
+
 from countrycode import countrycode
 
 try:
