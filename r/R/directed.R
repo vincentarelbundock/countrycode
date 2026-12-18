@@ -272,7 +272,9 @@ decode_inputs <- function(values, keys, field, table, strict, idx) {
         rules <- idx$patterns[[field]]
         # A reviewed historical spelling takes precedence over a broader
         # modern pattern only for dated calls.
-        specific <- h$rule[j] %in% which(rules$method == "dated")
+        active <- is.na(rules$first) |
+          (rules$first <= max(days) & rules$last >= min(days))
+        specific <- h$rule[j] %in% which(rules$method == "dated" & active)
         if (any(specific)) {
           j <- j[specific]
         }

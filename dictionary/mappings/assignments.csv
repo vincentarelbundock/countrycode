@@ -23,3 +23,6 @@ cow,label,Germany,52,DEU,XPRU,Polity GMY Prussia through 1867,1816,1867
 vdem,label,Germany,41,DEU,XGFR,V-Dem 77 alongside East Germany before reunification,1949,1989
 vdem,label,Vietnam,22,VNM,VDVN,V-Dem 34 alongside South Vietnam during Polity DRV coverage,1954,1975
 vdem,label,Yemen,72,YEM,XYEY,V-Dem Yemen within GW North Yemen coverage before unification,1918,1989
+vdem,label,Germany,68,DEU,XPRU,Polity GMY Prussia through 1867,1800,1867
+vdem,label,South Korea,110,KOR,XKOR,Polity KOR before V-Dem records Japanese occupation,1800,1909
+vdem,label,Colombia,11,COL,XGCL,Polity GCL before COL begins in 1832,1821,1831

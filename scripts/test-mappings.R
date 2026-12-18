@@ -13,15 +13,64 @@ stopifnot(file.rename("countrycode", "python/countrycode"))
 source("scripts/build-dictionary.R")
 source("r/R/directed.R")
 failed <- function(expr) inherits(try(force(expr), silent = TRUE), "try-error")
-append_rule <- function(file, line) {
-  cat(
-    line,
-    "\n",
-    file = paste0("dictionary/mappings/", file, ".csv"),
-    sep = "",
-    append = TRUE
+append_mapping <- function(file, ...) {
+  rows <- mapping(file)
+  fields <- list(...)
+  stopifnot(all(names(fields) %in% names(rows)))
+  row <- rows[1, ]
+  row[] <- ""
+  row[names(fields)] <- fields
+  write_codes(rbind(rows, row), paste0("dictionary/mappings/", file, ".csv"))
+}
+add_code <- function(
+  ccid,
+  scheme,
+  code,
+  source,
+  reason,
+  decode = TRUE,
+  encode = TRUE,
+  action = "add",
+  ...
+) {
+  append_mapping(
+    "rules",
+    action = action,
+    ccid = ccid,
+    scheme = scheme,
+    code = code,
+    source = source,
+    reason = reason,
+    decode = as.character(decode),
+    encode = as.character(encode),
+    ...
   )
 }
+add_policy <- function(ccid, scheme, action, target_ccid, reason, ...) {
+  append_mapping(
+    "rules",
+    action = action,
+    ccid = ccid,
+    scheme = scheme,
+    target_ccid = target_ccid,
+    reason = reason,
+    reference = "#394",
+    ...
+  )
+}
+rule_path <- "dictionary/mappings/rules.csv"
+rules <- mapping("rules")
+stopifnot(
+  failed(validate_rules(transform(rules, action = "typo"))),
+  failed(validate_rules(transform(rules, source = ""))),
+  failed(validate_rules(transform(rules, target_ccid = "CAN")))
+)
+entities <- mapping("entities")
+invalid <- entities
+invalid$end[1] <- "1999"
+write_codes(invalid, "dictionary/mappings/entities.csv")
+stopifnot(failed(mapping("entities")))
+write_codes(entities, "dictionary/mappings/entities.csv")
 stopifnot(failed(bounds("1980-13")), failed(bounds("1981-02-29")))
 for (path in list.files("dictionary/mappings", full.names = TRUE)) {
   # Renaming private extension keys must not change shipped records.
@@ -45,18 +94,28 @@ stopifnot(identical(
 # A source-only entry cannot disappear in a public join.
 raw$ioc <- rbind(raw$ioc, data.frame(country = "Test Islands", ioc = "ZZZ"))
 stopifnot(failed(compile_mappings(cs, raw, stage)))
-append_rule("entities", "XTST,Test Islands,countrycode,,,Integration test")
-append_rule("source_entities", "ioc,Test Islands,Test Islands,XTST")
-append_rule("codes", "CAN,iso3c,OLD,TRUE,FALSE,iso,Input alias,add,,,,")
-policy <- mapping("decisions")
-i <- policy$ccid == "XPRU" & policy$destination %in% c("p4n", "p4c")
-policy$action[i] <- "share"
-policy$target_ccid[i] <- "DEU"
-policy$action[
-  policy$ccid == "SUHH" & policy$destination == "iso3c"
-] <- "missing"
-policy$target_ccid[policy$action == "missing"] <- ""
-write_codes(policy, "dictionary/mappings/decisions.csv")
+append_mapping(
+  "entities",
+  ccid = "XTST",
+  label = "Test Islands",
+  source = "countrycode",
+  note = "Integration test"
+)
+append_mapping(
+  "sources",
+  source = "ioc",
+  source_key = "Test Islands",
+  label = "Test Islands",
+  ccid = "XTST"
+)
+add_code("CAN", "iso3c", "OLD", "iso", "Input alias", encode = FALSE)
+rules <- mapping("rules")
+i <- rules$ccid == "XPRU" & rules$scheme %in% c("p4n", "p4c")
+rules$action[i] <- "share"
+rules$target_ccid[i] <- "DEU"
+rules$action[rules$ccid == "SUHH" & rules$scheme == "iso3c"] <- "missing"
+rules$target_ccid[rules$action == "missing"] <- ""
+write_codes(rules, rule_path)
 compile_mappings(cs, raw, stage)
 load(file.path(stage, "r/R/sysdata.rda"))
 idx <- mapping_index(cs)
@@ -100,30 +159,46 @@ verify_indexes(
 )
 # Audit the same dated conversions a user would obtain. Fixtures for a
 # direct assignment with partial target coverage and a legacy-only policy.
-codes <- mapping("codes")
-codes$scope <- "static"
-codes$start <- ""
-codes$end <- ""
-write_codes(codes, "dictionary/mappings/codes.csv")
-append_rule(
-  "codes",
-  "CAN,ioc,TST,FALSE,TRUE,ioc,Direct,add,,,,,period,1980-01-01,1982-12-31"
+add_code(
+  "CAN",
+  "ioc",
+  "TST",
+  "ioc",
+  "Direct",
+  decode = FALSE,
+  scope = "period",
+  start = "1980-01-01",
+  end = "1982-12-31"
 )
-append_rule(
-  "codes",
-  "USA,ioc,TST,TRUE,TRUE,ioc,Target,add,,,,,period,1981-01-01,1984-12-31"
+add_code(
+  "USA",
+  "ioc",
+  "TST",
+  "ioc",
+  "Target",
+  scope = "period",
+  start = "1981-01-01",
+  end = "1984-12-31"
 )
-policy$scope <- "static"
-policy$start <- ""
-policy$end <- ""
-write_codes(policy, "dictionary/mappings/decisions.csv")
-append_rule(
-  "decisions",
-  "CAN,ioc,share,USA,Shared target,#394,period,1980-01-01,1984-12-31"
+add_policy(
+  "CAN",
+  "ioc",
+  "share",
+  "USA",
+  "Shared target",
+  scope = "period",
+  start = "1980-01-01",
+  end = "1984-12-31"
 )
-append_rule(
-  "decisions",
-  "MEX,ioc,reconcile,USA,Legacy target,#394,period,1981-01-01,1984-12-31"
+add_policy(
+  "MEX",
+  "ioc",
+  "reconcile",
+  "USA",
+  "Legacy target",
+  scope = "period",
+  start = "1981-01-01",
+  end = "1984-12-31"
 )
 compile_mappings(cs, raw, stage)
 audit <- read.csv(
@@ -154,22 +229,32 @@ stopifnot(
   all(borrow$lossy == "TRUE")
 )
 # Static corrections replace the direct encoder, retaining the evidence.
-append_rule(
-  "codes",
-  "XTST,iso3c,CAN,TRUE,TRUE,iso,Private code,add,,,,,static,,"
+add_code("XTST", "iso3c", "CAN", "iso", "Private code")
+add_policy("XTST", "iso3c", "share", "CAN", "Confirm private value")
+add_policy("XTST", "ioc", "missing", "", "Block private value")
+add_code(
+  "CAN",
+  "iso2c",
+  "US",
+  "iso",
+  "Swap CA",
+  action = "replace",
+  expected_source = "iso",
+  expected_code = "CA",
+  expected_decode = "TRUE",
+  expected_encode = "TRUE"
 )
-append_rule(
-  "decisions",
-  "XTST,iso3c,share,CAN,Confirm private value,#394,static,,"
-)
-append_rule("decisions", "XTST,ioc,missing,,Block private value,#394,static,,")
-append_rule(
-  "codes",
-  "CAN,iso2c,US,TRUE,TRUE,iso,Swap CA,replace,iso,CA,TRUE,TRUE,static,,"
-)
-append_rule(
-  "codes",
-  "USA,iso2c,CA,TRUE,TRUE,iso,Swap US,replace,iso,US,TRUE,TRUE,static,,"
+add_code(
+  "USA",
+  "iso2c",
+  "CA",
+  "iso",
+  "Swap US",
+  action = "replace",
+  expected_source = "iso",
+  expected_code = "US",
+  expected_decode = "TRUE",
+  expected_encode = "TRUE"
 )
 compile_mappings(cs, raw, stage)
 source("r/R/directed.R")
@@ -189,20 +274,16 @@ stopifnot(
   any(grepl("suppressed_encode", readLines(file.path(stage, "exceptions.csv"))))
 )
 # Same code, but entirely disjoint evidence inside one policy window.
-overlap <- mapping("codes")
+overlap <- mapping("rules")
 overlap$end[overlap$reason == "Direct"] <- "1980-12-31"
-write_codes(overlap, "dictionary/mappings/codes.csv")
+write_codes(overlap, rule_path)
 failure <- try(compile_mappings(cs, raw, stage), silent = TRUE)
 stopifnot(
   inherits(failure, "try-error"),
   grepl("Conflicting dated policy", failure)
 )
-write_codes(codes, "dictionary/mappings/codes.csv")
-write_codes(policy, "dictionary/mappings/decisions.csv")
-append_rule(
-  "codes",
-  "USA,iso3c,OLD,TRUE,FALSE,iso,Conflicting alias,add,,,,,static,,"
-)
+write_codes(rules, rule_path)
+add_code("USA", "iso3c", "OLD", "iso", "Conflicting alias", encode = FALSE)
 stopifnot(failed(compile_mappings(cs, raw, stage)))
 setwd(root)
 message("Directed build checks passed")

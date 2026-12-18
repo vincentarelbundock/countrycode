@@ -23,7 +23,10 @@ input_text <- function(x) {
   text
 }
 
-decision_key <- function(input, date) paste0(date, ":", input)
+decision_key <- function(input, date) {
+  if (!length(input)) return(character())
+  paste0(date, ":", input)
+}
 
 read_edits <- function(path, origin, destinations, keys, table) {
   data <- utils::read.csv(

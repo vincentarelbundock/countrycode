@@ -2,6 +2,11 @@
 
 ## Development
 
+* Dated English names such as Russia, Germany, Vietnam and Yemen now
+  follow historical source labels. V-Dem conversions also link Prussia,
+  pre-partition Korea and Gran Colombia during shared coverage.
+* `date` accepts whole-number floats, NumPy integers and datetime values.
+  Missing years and timestamps in pandas columns return missing results.
 * When you request multiple destinations, `countrycode()` now skips
   ambiguity warnings for inputs that a built-in destination resolves.
 * `countrycode()` now distinguishes the Soviet Union from Russia. Soviet

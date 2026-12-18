@@ -49,7 +49,7 @@ def test_identity():
 
 @pytest.mark.parametrize(
     "invalid",
-    [True, 1980.5, 1980.0, 0, 10000, "1980", datetime(1980, 1, 1), [1980, 1981]],
+    [True, 1980.5, float("inf"), 0, 10000, "1980", [1980, 1981]],
 )
 def test_validation(invalid):
     with pytest.raises((ValueError, TypeError)):
@@ -311,3 +311,30 @@ def test_static_decoder_swap():
         ("remove", "b", 1),
     ]
     assert idx.exact("ioc", {"a": [0], "b": [1]}) == {"a": [1], "b": [0]}
+
+
+def test_numeric_years_and_datetimes():
+    assert countrycode("RUS", "cowc", "p4c", date=1980.0) == "USR"
+    assert countrycode(
+        ["RUS"] * 3, "cowc", "p4c", date=[1980, float("nan"), 2000.0], warn=False
+    ) == ["USR", None, "RUS"]
+    assert countrycode("GDR", "gwc", "gwn", date=datetime(1990, 10, 2, 15)) == 265
+
+
+def test_dataframe_dates():
+    pd = pytest.importorskip("pandas")
+    np = pytest.importorskip("numpy")
+    assert countrycode("RUS", "cowc", "p4c", date=np.int64(1980)) == "USR"
+    assert countrycode(
+        ["RUS"] * 2, "cowc", "p4c", date=pd.Series([1980, None]), warn=False
+    ) == ["USR", None]
+    assert countrycode(
+        ["RUS"] * 2,
+        "cowc",
+        "p4c",
+        date=pd.Series([1980, pd.NA], dtype="Int64"),
+        warn=False,
+    ) == ["USR", None]
+    assert countrycode(
+        ["GDR"] * 2, "gwc", "gwn", date=pd.to_datetime(["1990-10-02", None]), warn=False
+    ) == [265, None]

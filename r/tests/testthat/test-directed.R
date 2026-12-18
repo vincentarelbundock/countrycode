@@ -377,3 +377,23 @@ test_that("CSV corrections suppress only the corresponding ambiguity", {
   expect_true(any(grepl("France China", messages$all)))
   expect_false(any(grepl("Canada Germany", messages$all)))
 })
+
+test_that("empty dated inputs and decision files preserve input length", {
+  path <- tempfile(fileext = ".csv")
+  d <- data.frame(code = character(), year = integer())
+  d$result <- countrycode(d$code, "cowc", "p4c", date = d$year, decisions = path)
+  expect_identical(d$result, character())
+  expect_equal(nrow(read.csv(path)), 0L)
+  expect_equal(
+    countrycode("RUS", "cowc", "p4c", date = 1980, custom_match = path),
+    "USR"
+  )
+  expect_length(countrycode(character(), "cowc", "p4c", date = 1980), 0L)
+})
+
+test_that("unnamed custom matches must point to a decision file", {
+  expect_error(
+    countrycode("RUS", "cowc", "p4c", custom_match = tempfile()),
+    "named vector or an existing decision CSV"
+  )
+})

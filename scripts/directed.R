@@ -11,24 +11,33 @@ mapping <- function(name) {
   )
   required <- switch(
     name,
-    entities = "ccid label source public_row legacy_ccid note",
-    source_entities = "source source_key label ccid",
+    entities = paste(
+      "ccid label source public_row legacy_ccid note start end",
+      "period_source period_record_key period_reason period_reference"
+    ),
+    sources = "source source_key label ccid",
     schemes = "scheme type origin_kind normalization",
-    aliases = "ccid origin pattern source reason",
-    codes = "ccid scheme code decode encode source reason operation expected_source expected_code expected_decode expected_encode",
-    decisions = "ccid destination action target_ccid reason reference",
-    ambiguities = "scheme code ccid reason reference",
-    source_assignments = "source selector key expected_count public_ccid ccid reason start end",
-    exclusions = "source record_key scope year scheme expected_code reason reference",
-    entity_periods = "ccid source record_key start end reason reference"
+    rules = paste(
+      "action ccid scheme code target_ccid scope start end source reason",
+      "reference decode encode expected_source expected_code expected_decode expected_encode"
+    ),
+    assignments = "source selector key expected_count public_ccid ccid reason start end",
+    exclusions = "source record_key scope year scheme expected_code reason reference"
   )
   fields <- strsplit(required, " ", fixed = TRUE)[[1]]
-  if (
-    anyDuplicated(names(x)) ||
-      !all(fields %in% names(x)) ||
-      !all(names(x) %in% c(fields, "scope", "start", "end"))
-  ) {
+  if (anyDuplicated(names(x)) || !setequal(fields, names(x))) {
     stop("Unexpected fields in ", path)
+  }
+  if (name == "rules") {
+    validate_rules(x)
+    return(x)
+  }
+  if (name == "entities") {
+    for (k in c("end", grep("^period_", fields, value = TRUE))) {
+      if (any(nzchar(x[[k]]) != nzchar(x$start))) {
+        stop("Incomplete entity period in ", path)
+      }
+    }
   }
   for (k in intersect(
     c("reason", "reference", "source", "ccid", "label", "source_key"),
@@ -37,6 +46,31 @@ mapping <- function(name) {
     if (!all(nzchar(x[[k]]))) stop("Missing ", k, " in ", path)
   }
   x
+}
+
+# Action-specific columns must be populated exactly where they apply.
+validate_rules <- function(x) {
+  a <- x$action
+  code <- a %in% c("add", "replace")
+  alias <- a == "alias"
+  target <- a %in% c("share", "reconcile")
+  valid <- code | alias | target | a %in% c("missing", "ambiguous")
+  if (!all(valid)) {
+    stop("Unknown rule action: ", a[which(!valid)[1]])
+  }
+  check <- function(fields, required) {
+    for (k in fields) {
+      bad <- which(nzchar(x[[k]]) != required)
+      if (length(bad)) stop("Invalid ", k, " in rules.csv row ", bad[1] + 1L)
+    }
+  }
+  check(c("ccid", "scheme", "reason"), TRUE)
+  check("code", code | alias | a == "ambiguous")
+  check("target_ccid", target)
+  check("source", code | alias)
+  check("reference", !(code | alias))
+  check(c("decode", "encode"), code)
+  check(grep("^expected_", names(x), value = TRUE), a == "replace")
 }
 
 unique_keys <- function(data, keys) {
@@ -121,7 +155,7 @@ panel_record <- function(x, a) {
 
 public_sources <- function(sources) {
   reg <- mapping("entities")
-  inventory <- mapping("source_entities")
+  inventory <- mapping("sources")
   exclusions <- mapping("exclusions")
   stopifnot(
     all(exclusions$scope %in% c("static", "panel", "panel_alias")),
@@ -166,13 +200,14 @@ public_sources <- function(sources) {
 compile_mappings <- function(cs, raw, stage) {
   reg <- mapping("entities")
   schemes <- mapping("schemes")
-  inventory <- mapping("source_entities")
-  assignments <- mapping("source_assignments")
-  codes <- mapping("codes")
-  policies <- mapping("decisions")
-  patterns <- mapping("aliases")
-  disputed <- mapping("ambiguities")
-  periods <- mapping("entity_periods")
+  inventory <- mapping("sources")
+  assignments <- mapping("assignments")
+  rules <- mapping("rules")
+  codes <- rules[rules$action %in% c("add", "replace"), ]
+  policies <- rules[rules$action %in% c("share", "reconcile", "missing"), ]
+  patterns <- rules[rules$action == "alias", ]
+  disputed <- rules[rules$action == "ambiguous", ]
+  periods <- reg[nzchar(reg$start), ]
   unique_keys(reg, "ccid")
   unique_keys(reg, "label")
   unique_keys(inventory, c("source", "source_key"))
@@ -257,13 +292,11 @@ compile_mappings <- function(cs, raw, stage) {
   parent <- which(reg$legacy_ccid != "")
   emit("parent", parent, "", idx(reg$legacy_ccid[parent]))
   scope <- function(d, allowed = c("static", "period", "timeless")) {
-    for (k in c("scope", "start", "end")) {
-      if (!k %in% names(d)) d[[k]] <- rep("", nrow(d))
-    }
     d$scope[d$scope == ""] <- "static"
     stopifnot(
       all(d$scope %in% allowed),
-      all((d$scope == "period") == nzchar(d$start)),
+      all(d$scope != "period" | nzchar(d$start)),
+      all(!nzchar(d$start) | d$scope %in% c("period", "dated")),
       all(nzchar(d$start) == nzchar(d$end))
     )
     d
@@ -283,7 +316,7 @@ compile_mappings <- function(cs, raw, stage) {
     all(grepl("^[1-9][0-9]*$", assignments$expected_count)),
     all(grepl("^[0-9]{4}$", c(assignments$start, assignments$end))),
     all(assignments$start <= assignments$end),
-    all(periods$source %in% names(raw))
+    all(periods$period_source %in% names(raw))
   )
   for (s in names(raw)) {
     x <- raw[[s]]
@@ -440,15 +473,15 @@ compile_mappings <- function(cs, raw, stage) {
   }
   # Directional aliases replace patterns only in the runtime matcher.
   patterns <- scope(patterns, c("static", "period", "timeless", "dated"))
-  stopifnot(all(patterns$origin %in% regex))
-  for (pattern in patterns$pattern) {
+  stopifnot(all(patterns$scheme %in% regex))
+  for (pattern in patterns$code) {
     grepl(pattern, "", perl = TRUE)
   }
   emit(
     "pattern",
     idx(patterns$ccid),
-    patterns$origin,
-    patterns$pattern,
+    patterns$scheme,
+    patterns$code,
     patterns$scope,
     "",
     patterns$start,
@@ -456,7 +489,7 @@ compile_mappings <- function(cs, raw, stage) {
   )
   codes <- scope(codes)
   stopifnot(
-    all(codes$operation %in% c("add", "replace")),
+    all(codes$action %in% c("add", "replace")),
     all(codes$scheme %in% names(cs)),
     all(codes$decode %in% c("TRUE", "FALSE")),
     all(codes$encode %in% c("TRUE", "FALSE")),
@@ -470,7 +503,7 @@ compile_mappings <- function(cs, raw, stage) {
     if (is.numeric(cs[[k]])) {
       stopifnot(grepl("^(0|[1-9][0-9]*)$", a$code))
     }
-    if (a$operation == "replace") {
+    if (a$action == "replace") {
       stopifnot(
         a$scope == "static",
         j <= n,
@@ -483,8 +516,6 @@ compile_mappings <- function(cs, raw, stage) {
         emit("remove", j, k, a$expected_code)
       }
       if (a$encode == "FALSE") emit("encode", j, k, "", "missing", a$reason)
-    } else {
-      stopifnot(all(a[grep("^expected_", names(a))] == ""))
     }
     if (a$scope != "static") {
       for (direction in c("encode", "decode")) {
@@ -497,7 +528,7 @@ compile_mappings <- function(cs, raw, stage) {
         emit("decode", j, k, a$code)
       }
       if (a$encode == "TRUE") {
-        if (a$operation == "add") {
+        if (a$action == "add") {
           stopifnot(is.na(cs[[k]][j]))
         }
         emit("encode", j, k, a$code, "direct", a$reason)
@@ -529,15 +560,15 @@ compile_mappings <- function(cs, raw, stage) {
     )
   }
   policies <- scope(policies)
-  keys <- c("ccid", "destination", "scope", "start", "end")
+  keys <- c("ccid", "scheme", "scope", "start", "end")
   unique_keys(policies, keys)
-  group <- policies[policies$destination == "@cldr", ]
-  policies <- policies[policies$destination != "@cldr", ]
+  group <- policies[policies$scheme == "@cldr", ]
+  policies <- policies[policies$scheme != "@cldr", ]
   specific <- nrow(policies)
   if (nrow(group)) {
     columns <- grep("^cldr[.]", names(cs), value = TRUE)
     expanded <- group[rep(seq_len(nrow(group)), each = length(columns)), ]
-    expanded$destination <- rep(columns, nrow(group))
+    expanded$scheme <- rep(columns, nrow(group))
     policies <- rbind(
       policies,
       expanded[
@@ -546,7 +577,7 @@ compile_mappings <- function(cs, raw, stage) {
     )
   }
   stopifnot(
-    all(policies$destination %in% names(cs)),
+    all(policies$scheme %in% names(cs)),
     all(policies$action %in% c("missing", "share", "reconcile")),
     all((policies$target_ccid == "") == (policies$action == "missing")),
     all(policies$target_ccid != policies$ccid)
@@ -583,14 +614,14 @@ compile_mappings <- function(cs, raw, stage) {
     patch <- direct$code[direct$id == j & direct$scheme == k]
     if (length(patch)) patch else as.character(cs[[k]][j])
   }
-  stopifnot(all(nzchar(patterns$pattern)), all(nzchar(codes$code)))
+  stopifnot(all(nzchar(patterns$code)), all(nzchar(codes$code)))
   for (i in seq_len(nrow(policies))) {
     a <- policies[i, ]
     j <- p[i]
-    k <- a$destination
+    k <- a$scheme
     if (
       !is.na(t[i]) &&
-        any(p == t[i] & policies$destination == k & policies$scope == a$scope)
+        any(p == t[i] & policies$scheme == k & policies$scope == a$scope)
     ) {
       stop("Chained policy for ", k)
     }

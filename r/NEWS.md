@@ -2,6 +2,12 @@
 
 ## Development
 
+* Dated English names such as Russia, Germany, Vietnam and Yemen now
+  follow historical source labels. V-Dem conversions also link Prussia,
+  pre-partition Korea and Gran Colombia during shared coverage.
+* An unnamed character string in `custom_match` must now point to an
+  existing decision CSV. Previously it was silently ignored. Use a named
+  vector for direct replacements.
 * `countrycode()` now distinguishes the Soviet Union from Russia. Soviet
   names and Polity IV/V codes `USR` and `364` identify the Soviet Union.
   Undated CoW `RUS` still identifies Russia. Supply `date` to disambiguate

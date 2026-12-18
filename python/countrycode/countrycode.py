@@ -358,7 +358,8 @@ def countrycode(
             ``None``. Pass ``None`` to preserve the original inputs, a scalar
             to use one replacement, or a sequence matching ``sourcevar``.
         mode: "legacy" allows reviewed reconciliations. "strict" disables them.
-        date: Calendar year or datetime.date, scalar or one per input. A year
+        date: Whole year or datetime.date, scalar or one per input. Datetimes
+            use their calendar date. None and NaN mark missing dates. A year
             selects the unique longest-covered entity and then code.
         decisions: UTF-8 CSV path to record dictionary decisions before replacement.
         custom_match: Decision CSV path or mapping of inputs to destinations. These

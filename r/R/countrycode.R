@@ -294,8 +294,8 @@ countrycode <- function(
   path <- is.character(custom_match) &&
     length(custom_match) == 1L &&
     is.null(names(custom_match))
-  if (path && (is.na(custom_match) || !nzchar(custom_match))) {
-    stop("custom_match must be a file path")
+  if (path && (!file.exists(custom_match) || dir.exists(custom_match))) {
+    stop("custom_match must be a named vector or an existing decision CSV")
   }
   if (
     !directed &&

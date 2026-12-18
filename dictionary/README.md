@@ -81,38 +81,65 @@ describe the Soviet Union pilot. The files under `mappings/` are build inputs.
 Their internal keys can change. Keep those keys out of converted values,
 user decision files and published datasets.
 
-1. Register new source labels in `source_entities.csv`. Check identity against
-   the source. Use `entities.csv` for a distinct entity even if only one
-   source recognizes it. Use ISO 3166-1 where available, then ISO 3166-3 for
-   former entities, then a unique four-letter extension beginning with X.
-   The public row may be empty. A combined row can have a legacy link.
-2. Review source splits in `source_assignments.csv` and public filtering in
-   `exclusions.csv`. Annual observations come from the unextended snapshots.
-   Keep the original Gleditsch–Ward endpoints in `gw-intervals.csv`.
-   Entity lifetimes in `entity_periods.csv` are independent of source cutoffs.
-3. Review types and origin support in `schemes.csv`, runtime patterns in
-   `aliases.csv`, directional additions or replacements in `codes.csv` and
-   disputed exact inputs in `ambiguities.csv`. Decode accepts an input.
-   Encode supplies an output. An input alias can be decode-only.
-4. Use `decisions.csv` for shared codes (`share`), legacy borrowing
-   (`reconcile`) or suppressed results (`missing`). Review new CLDR fields
-   covered by `@cldr`. Individual fields take precedence. The default scope
-   is static. For a period supply both endpoints as YYYY, YYYY-MM or
-   YYYY-MM-DD, preserving each source's precision. Reserve timeless rules
-   for invariant assignments.
-5. Run `make dictionary`. Review the local reports in `build/`. Use
-   `sources.csv` to trace observations, `exceptions.csv` and `exclusions.csv`
-   to inspect rules, and `decisions.csv` to compare the baseline and modes.
-   These audit files are separate from user overrides. Run both test suites
-   before committing the private indexes together.
+### Where to make a change
 
-For Gleditsch–Ward, an `interval` selector in `source_assignments.csv`
+| File in `mappings/` | What to edit |
+| --- | --- |
+| `entities.csv` | Canonical names, public rows, legacy links and optional lifetimes |
+| `sources.csv` | The default entity for each source label |
+| `assignments.csv` | Exceptions to that default for specific years or intervals |
+| `exclusions.csv` | Observations excluded from the public dictionary or panel |
+| `schemes.csv` | Code types, origin support and normalization |
+| `rules.csv` | Name patterns, code corrections, ambiguities and conversion policies |
+
+For example, the default entity for V-Dem Germany is DEU in `sources.csv`.
+The 1949–1989 observations belong to XGFR in `assignments.csv`. A dated
+alias in `rules.csv` lets English name inputs follow that same assignment.
+
+Register a distinct entity even if only one source recognizes it. Use
+ISO 3166-1 where available, then ISO 3166-3 for former entities, then a
+unique four-letter extension beginning with X. The public row may be
+empty. A combined row can have a legacy link. To bound an entity's
+lifetime, fill in `start`, `end` and all four `period_*` fields together.
+Keep source-specific cutoffs in `assignments.csv`.
+
+### Rules
+
+Every row needs an `action`, `ccid`, `scheme` and `reason`. Fill the
+additional fields below and leave unrelated fields empty.
+
+| Action | Additional fields |
+| --- | --- |
+| `alias` | Put the regex in `code`, its origin in `scheme` and its provenance in `source`. |
+| `add` | Supply `code`, `source`, `decode` and `encode`. Decode accepts an input. Encode supplies an output. |
+| `replace` | Supply the same fields as `add`, plus all four `expected_*` fields describing the current assignment. |
+| `ambiguous` | Supply the disputed `code` and a `reference` for each candidate entity. |
+| `share`, `reconcile` | Supply `target_ccid` and `reference`. Sharing applies in both modes. Reconciliation applies in legacy mode. |
+| `missing` | Supply a `reference` explaining why the output is suppressed. |
+
+Individual schemes take precedence over `@cldr` policies. The default
+`scope` is `static`. For `period` supply both endpoints as YYYY, YYYY-MM or
+YYYY-MM-DD, preserving each source's precision. Reserve `timeless` for
+invariant assignments.
+
+### Source coverage and verification
+
+Annual observations come from the unextended snapshots. Keep the
+original Gleditsch–Ward endpoints in `gw-intervals.csv`.
+For Gleditsch–Ward, an `interval` selector in `assignments.csv`
 partitions one original label's coverage. Include every segment from the
 first source day through the last. The builder rejects gaps and overlaps.
 The GDR cutoff supplies a day boundary for Germany. The Polity series for
 the Soviet Union and Vietnam supplies years only. Exact days inside an
 uncertain transition remain unresolved. An alias with scope `dated` takes
-precedence over broader names only in dated lookups.
+precedence over broader names only in dated lookups. Optional `start` and
+`end` bounds limit that precedence to dates within the alias period.
+
+Run `make dictionary` and review the generated reports in `build/`. Use
+`sources.csv` to trace observations, `exceptions.csv` and `exclusions.csv`
+to inspect rules, and `decisions.csv` to compare the baseline and modes.
+These audit files are separate from user overrides. Run both package
+test suites before committing the private indexes together.
 
 Run `Rscript scripts/test-mappings.R` to exercise the compiler in an isolated
 copy. In the decisions report, `source_start` and `source_end` preserve the

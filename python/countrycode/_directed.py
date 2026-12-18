@@ -7,7 +7,9 @@ import datetime as dt
 import gzip
 import math
 import re
+import sys
 from collections import defaultdict
+from numbers import Integral, Real
 from pathlib import Path
 from typing import NamedTuple
 
@@ -44,26 +46,45 @@ class Window(NamedTuple):
         return (1 << (self.end - self.start + 1)) - 1
 
 
+def _pandas_missing(value):
+    pd = sys.modules.get("pandas")
+    return pd is not None and (value is pd.NaT or value is pd.NA)
+
+
 def window(value):
-    if value is None:
+    if value is None or _pandas_missing(value):
         return None
-    if type(value) is int and 1 <= value <= 9999:
+    if (
+        isinstance(value, Real)
+        and not isinstance(value, Integral)
+        and math.isnan(value)
+    ):
+        return None
+    if (
+        isinstance(value, Real)
+        and not isinstance(value, bool)
+        and 1 <= value <= 9999
+        and value == int(value)
+    ):
+        value = int(value)
         return Window(
             value,
             dt.date(value, 1, 1).toordinal() - _EPOCH,
             dt.date(value, 12, 31).toordinal() - _EPOCH,
             f"{value:04d}",
         )
-    if type(value) is dt.date:
+    if isinstance(value, dt.datetime):
+        value = value.date()
+    if isinstance(value, dt.date):
         day = value.toordinal() - _EPOCH
         return Window(value.year, day, day, value.isoformat())
     raise ValueError("date must contain calendar years or datetime.date values")
 
 
 def dates(date, size):
-    if date is None:
+    if date is None or _pandas_missing(date):
         return [None] * size
-    if isinstance(date, (dt.date, int)):
+    if isinstance(date, (dt.date, Real)):
         return [window(date)] * size
     if isinstance(date, (str, bytes, dict)):
         raise TypeError("Invalid date")
@@ -71,9 +92,10 @@ def dates(date, size):
         values = list(date)
     except TypeError as exc:
         raise TypeError("Invalid date") from exc
-    if len(values) != size or len({type(x) for x in values if x is not None}) > 1:
+    periods = [window(d) for d in values]
+    if len(periods) != size or len({len(w.key) for w in periods if w}) > 1:
         raise ValueError("date requires one value per input with consistent precision")
-    return [window(d) for d in values]
+    return periods
 
 
 def _mask(w, start, end):
@@ -302,7 +324,7 @@ class Index:
             for pattern, row, span in patterns:
                 if pattern.search(text):
                     if span is not None and span.kind == "dated":
-                        if w:
+                        if w and span.coverage(w)[1]:
                             specific.append(span)
                     elif span is None or span.kind != "period":
                         spans.append(Interval(row, "timeless", None, None, None, None))
