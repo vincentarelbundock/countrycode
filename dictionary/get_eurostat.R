@@ -1,10 +1,17 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 tmp <- tempfile()
 url <- 'https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/codelist/ESTAT/GEO/latest?format=TSV&lang=en'
 download.file(url, tmp, quiet = TRUE, mode = 'wb')
-eurostat <- readr::read_tsv(tmp, col_names = FALSE, col_types = cols(), na = "")
 
+eurostat <- read.delim(
+  tmp,
+  header = FALSE,
+  col.names = c("eurostat", "country"),
+  colClasses = "character",
+  na.strings = "",
+  encoding = "UTF-8"
+)
 bad_code <- c('EU', 'EA')
 bad_name <- c(
   "Clipperton",
@@ -17,23 +24,18 @@ bad_name <- c(
   "Tibet (under the administration of China)"
 )
 
-eurostat <- eurostat %>%
-  dplyr::rename(eurostat = X1, country = X2) %>%
-  dplyr::filter(
-    nchar(eurostat) == 2, # only 2 character codes are countries
-    !is.na(eurostat),
-    !country %in% bad_name,
+eurostat <- subset(
+  eurostat,
+  nchar(eurostat) == 2 &
+    !country %in% bad_name &
     !eurostat %in% bad_code
-  ) %>% # remove lines without data
-  dplyr::mutate(
-    country = ifelse(
-      country == 'China (including Hong Kong)',
-      'China',
-      country
-    ), # regex issue
-    country = ifelse(country == 'China including Hong Kong', 'China', country), # regex issue
-    country = ifelse(country == 'Saint Martin', 'Saint Martin (FR)', country), # regex issue
-  ) %>%
-  dplyr::arrange(eurostat)
-
-eurostat %>% write_csv('dictionary/data_eurostat.csv', na = "")
+)
+eurostat$country[
+  eurostat$country %in%
+    c("China (including Hong Kong)", "China including Hong Kong")
+] <- "China"
+eurostat$country[eurostat$country == "Saint Martin"] <- "Saint Martin (FR)"
+write_codes(
+  eurostat[order(eurostat$eurostat), ],
+  "dictionary/data_eurostat.csv"
+)

@@ -1,9 +1,8 @@
-source(here::here("dictionary/utilities.R"))
-
-tmp <- read.csv(here("custom-dictionaries/data_ch_cantons.csv")) |>
-  unique() |>
-  rename(canton.abb = abbreviation)
+tmp <- unique(read.csv(
+  "custom-dictionaries/data_ch_cantons.csv",
+  stringsAsFactors = FALSE
+))
+names(tmp)[names(tmp) == "abbreviation"] <- "canton.abb"
 attr(tmp, "origin_regex") <- "canton.name.regex"
-attr(tmp, "valid_origin") <- colnames(tmp)
-
-saveRDS(tmp, here("custom-dictionaries/data_ch_cantons.rds"))
+attr(tmp, "valid_origin") <- names(tmp)
+saveRDS(tmp, "custom-dictionaries/data_ch_cantons.rds")

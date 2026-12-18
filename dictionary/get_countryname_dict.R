@@ -1,12 +1,8 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/refresh.R")
 
 clean_string <- function(x) {
-  out <- x %>%
-    str_remove_all("\\[.*|\\(.*") %>%
-    str_replace_all('’', "'") %>%
-    utf8_format() %>%
-    str_trim()
-  return(out)
+  x <- sub("\\[.*|\\(.*", "", x)
+  trimws(gsub("’", "'", x, fixed = TRUE), whitespace = "[\\h\\v]")
 }
 
 ambiguous <- c(
@@ -22,50 +18,47 @@ ambiguous <- c(
   'Thule',
   'Micronesia',
   'Saint Martin'
-) %>%
-  clean_string
+)
+ambiguous <- clean_string(ambiguous)
 
-# countrycode::codelist reshape
-dat <- countrycode::codelist %>%
-  select(countryname = country.name.en, matches('name')) %>%
-  select(-matches('region|regex')) %>%
-  pivot_longer(-countryname, values_to = 'alternative') %>%
-  select(countryname, alternative) %>%
-  mutate_all(clean_string) %>%
-  filter(!countryname %in% c('Micronesia', 'Saint Martin')) %>%
-  mutate(
-    countryname = countrycode(countryname, 'country.name', 'country.name.en')
-  ) %>%
-  filter(
-    nchar(alternative) > 4,
-    !alternative %in% ambiguous,
-    !countryname %in% ambiguous,
-    !duplicated(alternative), # "لتونی"matches both Latvia and Lithuania!?!
-    (countryname != 'North Korea') | (alternative != 'Corée'),
-    (countryname != 'North Korea') | (alternative != 'Korea'),
-    (countryname != 'Serbia') | (alternative != 'Serbia and Montenegro'),
-    (countryname != 'United States') | (alternative != 'Columbia'),
-    (countryname != 'Germany') | (alternative != 'German Democratic Republic'),
-    (countryname != 'Serbia') | (alternative != 'Yugoslavia'),
-    (countryname != 'Guinea-Bissau') | (alternative != 'Guinea'),
-    !alternative %in% ambiguous
-  ) %>%
-  drop_na %>%
-  distinct
+load("r/data/codelist.rda")
+x <- as.data.frame(codelist)
+columns <- grep("name", names(x), value = TRUE)
+columns <- columns[!grepl("region|regex|^country.name.en$", columns)]
+# Visit countries first, then translations. The first match breaks ties.
+country <- clean_string(x$country.name.en)
+keep <- !country %in% c("Micronesia", "Saint Martin")
+dat <- data.frame(
+  countryname = rep(english_name(country[keep]), each = length(columns)),
+  alternative = clean_string(as.vector(t(as.matrix(x[keep, columns]))))
+)
+dat <- subset(
+  dat,
+  !is.na(countryname) &
+    nchar(alternative) > 4 &
+    !alternative %in% ambiguous &
+    !countryname %in% ambiguous &
+    !duplicated(alternative) &
+    !(countryname == "North Korea" & alternative %in% c("Corée", "Korea")) &
+    !(countryname == "Serbia" &
+      alternative %in% c("Serbia and Montenegro", "Yugoslavia")) &
+    !(countryname == "United States" & alternative == "Columbia") &
+    !(countryname == "Germany" & alternative == "German Democratic Republic") &
+    !(countryname == "Guinea-Bissau" & alternative == "Guinea")
+)
 
-# and or &
-a <- dat
-b <- dat %>% mutate(alternative = str_replace(alternative, ' and ', ' & '))
-dat <- bind_rows(a, b) %>%
-  arrange(countryname, alternative) %>%
-  distinct %>%
-  rename(country.name.en = countryname, country.name.alt = alternative)
-
-# save to file
-countryname_dict <- data.frame(dat)
+# Include both "and" and "&" spellings.
+other <- dat
+other$alternative <- sub(" and ", " & ", dat$alternative, fixed = TRUE)
+dat <- unique(rbind(dat, other))
+countryname_dict <- dat[
+  order(dat$countryname, dat$alternative, method = "radix"),
+]
+names(countryname_dict) <- c("country.name.en", "country.name.alt")
+rownames(countryname_dict) <- NULL
 save(
   countryname_dict,
-  file = 'r/data/countryname_dict.rda',
-  compress = 'xz',
+  file = "r/data/countryname_dict.rda",
+  compress = "xz",
   version = 2
 )

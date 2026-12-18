@@ -1,8 +1,8 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 url <- 'https://web.archive.org/web/20161214044235/http://geonames.nga.mil/gns/html/Docs/GEOPOLITICAL_CODES.xls'
 filename <- tempfile(fileext = '.xls')
-download.file(url, filename, method = "curl")
+download.file(url, filename, mode = "wb")
 
 bad <- c(
   'AKROTIRI SOVEREIGN BASE AREA',
@@ -32,8 +32,6 @@ bad <- c(
   'GAZA STRIP'
 )
 
-out <- readxl::read_excel(filename, sheet = 'TABLE 1', skip = 2) %>%
-  select(fips = Code, country = Name) %>%
-  filter(!country %in% bad)
-
-out %>% write_csv('dictionary/data_fips.csv', na = "")
+x <- readxl::read_excel(filename, sheet = "TABLE 1", skip = 2)
+out <- data.frame(fips = x$Code, country = x$Name)
+write_codes(subset(out, !country %in% bad), "dictionary/data_fips.csv")

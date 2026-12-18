@@ -1,22 +1,29 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 url <- 'https://unstats.un.org/unsd/methodology/m49/overview/'
 selector <- '#downloadTableEN'
 
-m49 <- read_html(url) %>%
-  html_nodes(selector) %>%
-  html_table(header = TRUE) %>%
-  .[[1]] %>%
-  select(
-    country = `Country or Area`,
-    un = `M49 Code`,
-    un.region.name = `Region Name`,
-    un.region.code = `Region Code`,
-    un.regionsub.name = `Sub-region Name`,
-    un.regionsub.code = `Sub-region Code`,
-    un.regionintermediate.name = `Intermediate Region Name`,
-    un.regionintermediate.code = `Intermediate Region Code`
-  ) %>%
-  filter(country != 'Sark')
-
-m49 %>% write_csv('dictionary/data_un.csv', na = "")
+doc <- xml2::read_html(url)
+table <- rvest::html_element(doc, selector)
+x <- as.data.frame(rvest::html_table(table, header = TRUE))
+m49 <- x[c(
+  "Country or Area",
+  "M49 Code",
+  "Region Name",
+  "Region Code",
+  "Sub-region Name",
+  "Sub-region Code",
+  "Intermediate Region Name",
+  "Intermediate Region Code"
+)]
+names(m49) <- c(
+  "country",
+  "un",
+  "un.region.name",
+  "un.region.code",
+  "un.regionsub.name",
+  "un.regionsub.code",
+  "un.regionintermediate.name",
+  "un.regionintermediate.code"
+)
+write_codes(subset(m49, country != "Sark"), "dictionary/data_un.csv")

@@ -1,56 +1,49 @@
-library(tidyverse)
+source("dictionary/utilities.R")
 
-unhcr_by_region <-
-  jsonlite::fromJSON("https://api.unhcr.org/population/v1/regions")$items |>
-  transmute(
-    unhcr.region = name,
-    data = map(id, \(x) {
-      jsonlite::fromJSON(glue::glue(
-        "https://api.unhcr.org/population/v1/countries?unhcr_region={x}"
-      ))$items
-    })
-  ) |>
-  unnest(data) |>
-  # placeholder codes with no real name (e.g. CRB, CUR just echo their own
-  # code back as the name) are not real countries and have no population data
-  filter(name != code) |>
-  select(country = name, unhcr = code, unhcr.region)
-
-unhcr_no_region <-
-  anti_join(
-    jsonlite::fromJSON(
-      "https://api.unhcr.org/population/v1/countries"
-    )$items,
-    unhcr_by_region,
-    by = c(code = "unhcr")
-  ) |>
-  filter(name != code) |>
-  select(country = name, unhcr = code)
-
-unhcr <-
-  bind_rows(unhcr_by_region, unhcr_no_region) |>
-  mutate(
-    country = case_when(
-      country == "Serbia and Kosovo: S/RES/1244 (1999)" ~ "Serbia",
-      .default = country
-    ),
-    unhcr.region = case_when(
-      country == "South Georgia and the South Sandwich Islands" ~ "Europe",
-      country == "Tibetan" ~ "Asia and the Pacific",
-      .default = unhcr.region
-    )
+fetch <- function(endpoint) {
+  jsonlite::fromJSON(paste0(
+    "https://api.unhcr.org/population/v1/",
+    endpoint
+  ))$items
+}
+regions <- fetch("regions")
+by_region <- lapply(seq_len(nrow(regions)), function(i) {
+  x <- fetch(paste0("countries?unhcr_region=", regions$id[i]))
+  data.frame(
+    country = x$name,
+    unhcr = x$code,
+    unhcr.region = rep(regions$name[i], nrow(x))
   )
+})
+unhcr <- subset(do.call(rbind, by_region), country != unhcr)
+x <- fetch("countries")
+x <- x[!x$code %in% unhcr$unhcr, ]
+unhcr <- rbind(
+  unhcr,
+  data.frame(
+    country = x$name,
+    unhcr = x$code,
+    unhcr.region = rep(NA_character_, nrow(x))
+  )
+)
+# Omit placeholders which simply echo the code as the country name.
+unhcr <- subset(unhcr, country != unhcr)
+unhcr$country[
+  unhcr$country == "Serbia and Kosovo: S/RES/1244 (1999)"
+] <- "Serbia"
+unhcr$unhcr.region[
+  unhcr$country == "South Georgia and the South Sandwich Islands"
+] <- "Europe"
+unhcr$unhcr.region[unhcr$country == "Tibetan"] <- "Asia and the Pacific"
 
-# UNHCR stopped publishing a separate code for Kosovo (previously "KOS"); it is
-# now folded into a single "Serbia and Kosovo: S/RES/1244 (1999)" entry coded
-# as Serbia. Keep the last-known Kosovo code as a manual entry.
+# UNHCR folded Kosovo into Serbia. Keep the last known Kosovo code.
 if (!"Kosovo" %in% unhcr$country) {
-  unhcr <- bind_rows(
+  unhcr <- rbind(
     unhcr,
-    tibble(country = "Kosovo", unhcr = "KOS", unhcr.region = "Europe")
+    data.frame(country = "Kosovo", unhcr = "KOS", unhcr.region = "Europe")
   )
 }
-
-unhcr <- unhcr |> arrange(country)
-
-unhcr |> write_csv("dictionary/data_unhcr.csv", na = "")
+write_codes(
+  unhcr[order(unhcr$country, method = "radix"), ],
+  "dictionary/data_unhcr.csv"
+)

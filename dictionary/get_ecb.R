@@ -1,4 +1,4 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 bad <- c("Gaza and Jericho") # Collides with State of Palestine
 
@@ -9,14 +9,10 @@ ns <- c(
 )
 doc <- xml2::read_xml(url)
 codes <- xml2::xml_find_all(doc, ".//str:Code", ns)
-ecb <- tibble(
+ecb <- data.frame(
   country = xml2::xml_text(xml2::xml_find_first(codes, "com:Name", ns)),
   ecb = xml2::xml_attr(codes, "id")
-) %>%
-  # There are many bad country names in the ECB data. These are excluded
-  # implicitly, but this is a hack and could potentially be improved.
-  filter(grepl("^[[:upper:]]{2}$", ecb)) %>%
-  filter(!country %in% bad) %>%
-  mutate(ecb = if_else(country == 'Namibia', 'NA', ecb))
-
-ecb %>% write_csv('dictionary/data_ecb.csv', na = "")
+)
+ecb <- subset(ecb, grepl("^[[:upper:]]{2}$", ecb) & !country %in% bad)
+ecb$ecb[ecb$country == "Namibia"] <- "NA"
+write_codes(ecb, "dictionary/data_ecb.csv")

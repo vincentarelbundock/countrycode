@@ -1,4 +1,4 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 url <- 'https://databankfiles.worldbank.org/public/ddpext_download/site-content/CLASS.xlsx'
 
@@ -54,13 +54,10 @@ not_countries <- c(
   "World"
 )
 
-wb <- read_excel(filename, sheet = "List of economies") %>%
-  select(Economy, Code) %>%
-  setNames(c('country', 'wb')) %>%
-  filter(
-    !country %in% not_countries,
-    !is.na(wb)
-  ) %>%
-  arrange(country)
-
-wb %>% write_csv('dictionary/data_world_bank.csv', na = "")
+x <- readxl::read_excel(filename, sheet = "List of economies")
+wb <- data.frame(country = x$Economy, wb = x$Code)
+wb <- subset(wb, !country %in% not_countries & !is.na(wb))
+write_codes(
+  wb[order(wb$country, method = "radix"), ],
+  "dictionary/data_world_bank.csv"
+)

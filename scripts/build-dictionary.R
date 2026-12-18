@@ -1,281 +1,163 @@
-project_dir <- here::here()
-setwd(project_dir)
+# Build both packages offline from the checked-in sources using only R.
+if (!l10n_info()[["UTF-8"]]) {
+  warning("Building multilingual dictionaries outside a UTF-8 locale")
+}
+source("dictionary/utilities.R")
+source("dictionary/get_small_countries.R")
+source("dictionary/get_telephone.R")
+source("dictionary/get_vdem.R")
 
-dictionary_dir <- file.path(project_dir, "dictionary")
-package_data_dir <- file.path(project_dir, "r", "data")
-python_data_dir <- file.path(project_dir, "python", "countrycode", "data")
-
-source(file.path(dictionary_dir, "utilities.R"))
-
-
-##################
-#  availability  #
-##################
-
-scrapers <- Sys.glob(file.path(dictionary_dir, "get_*.R"))
-datasets <- Sys.glob(file.path(dictionary_dir, "data_*.csv"))
-datasets <- setdiff(
-  datasets,
-  file.path(
-    dictionary_dir,
-    c("data_regex.csv", "data_small_countries.csv", "data_telephone.csv")
-  )
+files <- Sys.glob("dictionary/data_*.csv")
+names(files) <- sub("^data_(.*)\\.csv$", "\\1", basename(files))
+scrapers <- sub(
+  "^get_(.*)\\.R$",
+  "\\1",
+  basename(Sys.glob("dictionary/get_*.R"))
 )
-
-# missing scrapers and datasets
-tokens_datasets <- str_replace_all(datasets, '.*data_|.csv', '')
-tokens_scrapers <- str_replace_all(scrapers, '.*get_|.R', '')
-tokens_scrapers <- setdiff(
-  tokens_scrapers,
-  c("countryname_dict", "small_countries", "telephone", "vdem")
-)
-
-if (length(setdiff(tokens_scrapers, tokens_datasets)) > 0) {
-  msg <- paste(setdiff(tokens_scrapers, tokens_datasets), collapse = ', ')
-  msg <- paste('Missing datasets:', msg)
-  stop(msg)
+missing <- setdiff(scrapers, c(names(files), "countryname_dict", "vdem"))
+if (length(missing)) {
+  stop("Missing datasets: ", paste(missing, collapse = ", "))
+}
+manual <- setdiff(names(files), c(scrapers, "regex"))
+if (length(manual)) {
+  warning("Missing scrapers: ", paste(manual, collapse = ", "))
 }
 
-if (length(setdiff(tokens_datasets, tokens_scrapers)) > 0) {
-  msg <- paste(setdiff(tokens_datasets, tokens_scrapers), collapse = ', ')
-  msg <- paste('Missing scrapers:', msg)
-  warning(msg)
+files <- files[!names(files) %in% c("regex", "small_countries", "telephone")]
+sources <- lapply(files, read_codes)
+sources$small_countries <- small_countries
+sources$telephone <- telephone
+sources$vdem <- vdem
+sources <- lapply(sources, index_codes)
+
+# Each source has unique keys. Match directly to preserve the order and
+# types of the left table, including missing values for unmatched rows.
+key <- "country.name.en.regex"
+join_codes <- function(left, right) {
+  by <- if ("year" %in% names(left) && "year" %in% names(right)) {
+    c(key, "year")
+  } else {
+    key
+  }
+  index <- function(x) {
+    if (length(by) == 1L) x[[key]] else paste(x[[key]], x$year, sep = "\r")
+  }
+  columns <- setdiff(names(right), by)
+  stopifnot(!any(columns %in% names(left)))
+  rows <- match(index(left), index(right))
+  left[columns] <- right[rows, columns, drop = FALSE]
+  left
 }
 
+check_codes(regex_dictionary)
+is_panel <- vapply(sources, function(x) "year" %in% names(x), logical(1))
+cs <- Reduce(join_codes, sources[!is_panel], init = regex_dictionary)
+check_codes(cs)
+stopifnot(nrow(cs) > 250, ncol(cs) > 50)
 
-###############
-#  load data  #
-###############
+# Only observed country-years can survive the panel join.
+panels <- lapply(sources[is_panel], extend_coverage)
+keys <- lapply(panels, function(x) x[c(key, "year")])
+observed <- unique(do.call(rbind, unname(keys)))
+pan <- Reduce(join_codes, panels, init = observed)
+pan <- pan[rowSums(!is.na(pan[-(1:2)])) > 0, ]
+pan <- pan[
+  order(pan[[key]], pan$year, decreasing = c(FALSE, TRUE), method = "radix"),
+]
 
-dat <- list()
-dat$regex <- read_csv(
-  file.path(dictionary_dir, "data_regex.csv"),
-  col_types = cols(),
-  progress = FALSE
-)
-
-message("Load:")
-for (i in seq_along(datasets)) {
-  message("  ", tokens_datasets[i])
-  tmp <- read_csv(
-    datasets[i],
-    col_types = cols(),
-    na = "",
-    progress = FALSE
-  ) %>%
-    mutate(
-      country = utf8::utf8_encode(country),
-      country.name.en.regex = CountryToRegex(country)
-    ) %>%
-    select(-country)
-  SanityCheck(tmp)
-  dat[[tokens_datasets[i]]] <- tmp
+# The most recent observation can come from a different year for each code.
+latest <- pan[!duplicated(pan[[key]]), key, drop = FALSE]
+for (name in setdiff(names(pan), c(key, "year"))) {
+  valid <- !is.na(pan[[name]])
+  rows <- match(latest[[key]], pan[[key]][valid])
+  latest[[name]] <- pan[[name]][valid][rows]
 }
+historical <- latest$p4.name %in% c("Prussia", "Serbia and Montenegro")
+latest[historical, c("p4n", "p4c", "p5n", "p5c")] <- NA
+latest$vdem[latest$vdem.name %in% "Czechoslovakia"] <- NA
+cs <- join_codes(cs, latest)
 
-# Expand the canonical small-country event history into country-year rows.
-source(file.path(dictionary_dir, "get_small_countries.R"))
-tmp <- out %>%
-  mutate(country.name.en.regex = CountryToRegex(country)) %>%
-  select(-country)
-SanityCheck(tmp)
-dat$small_countries <- tmp
-
-# Normalize the canonical ITU telephone source into country-level codes.
-source(file.path(dictionary_dir, "get_telephone.R"))
-tmp <- telephone %>%
-  mutate(country.name.en.regex = CountryToRegex(country)) %>%
-  select(-country)
-SanityCheck(tmp)
-dat$telephone <- tmp
-
-# Apply V-Dem name and territorial adjustments to the reduced source.
-source(file.path(dictionary_dir, "get_vdem.R"))
-tmp <- vdem %>%
-  mutate(country.name.en.regex = CountryToRegex(country)) %>%
-  select(-country)
-SanityCheck(tmp)
-dat$vdem <- tmp
-
-# Namibia iso2c is not missing
-dat$iso$iso2c[dat$iso$iso.name.en == 'Namibia'] <- 'NA'
-
-
-###################
-#  cross-section  #
-###################
-
-idx <- sapply(dat, function(x) !'year' %in% names(x))
-cs <- dat[idx] %>%
-  reduce(left_join, by = 'country.name.en.regex')
-
-# sanity check
-SanityCheck(cs)
-checkmate::assert_true(nrow(cs) > 250)
-checkmate::assert_true(ncol(cs) > 50)
-
-
-###########
-#  panel  #
-###########
-
-idx <- sapply(dat, function(x) 'year' %in% names(x))
-pan <- dat[idx]
-pan <- lapply(pan, ExtendCoverage, last_year = 2020)
-
-cou <- sapply(pan, function(x) x$country.name.en.regex) %>% unlist %>% unique
-yea <- sapply(pan, function(x) x$year) %>% unlist %>% unique
-yea <- min(yea):max(yea)
-rec <- expand_grid(country.name.en.regex = cou, year = yea)
-pan <- c(list(rec), pan) %>%
-  purrr::reduce(left_join, by = c('country.name.en.regex', 'year'))
-
-idx <- (pan[, 3:ncol(pan)] %>% is.na %>% rowSums) != (ncol(pan) - 2)
-pan <- pan[idx, ]
-
-###########
-#  merge  #
-###########
-
-# merge last panel observation into cs
-tmp <- pan %>%
-  arrange(country.name.en.regex, year) %>%
-  group_by(country.name.en.regex) %>%
-  mutate_at(vars(-group_cols()), zoo::na.locf, na.rm = FALSE) %>%
-  filter(year %in% max(year)) %>%
-  # arbitrary choices
-  mutate(
-    p5n = ifelse(p4.name %in% 'Prussia', NA, p5n),
-    p5c = ifelse(p4.name %in% 'Prussia', NA, p5c),
-    p5n = ifelse(p4.name %in% 'Serbia and Montenegro', NA, p5n),
-    p5c = ifelse(p4.name %in% 'Serbia and Montenegro', NA, p5c),
-    p4n = ifelse(p4.name %in% 'Prussia', NA, p4n),
-    p4c = ifelse(p4.name %in% 'Prussia', NA, p4c),
-    p4n = ifelse(p4.name %in% 'Serbia and Montenegro', NA, p4n),
-    p4c = ifelse(p4.name %in% 'Serbia and Montenegro', NA, p4c),
-    vdem = ifelse(vdem.name %in% 'Czechoslovakia', NA, vdem)
-  )
-
-cs <- cs %>%
-  left_join(tmp, by = 'country.name.en.regex') %>%
-  select(-year)
-
-# english names with priority
 priority <- c(
-  'cldr.name.en',
-  'iso.name.en',
-  'un.name.en',
-  'cow.name',
-  'p4.name',
-  'vdem.name',
-  'country.name.en'
+  "cldr.name.en",
+  "iso.name.en",
+  "un.name.en",
+  "cow.name",
+  "p4.name",
+  "vdem.name",
+  "country.name.en"
 )
-cs$country.name <- NA
-for (i in priority) {
-  cs$country.name <- ifelse(is.na(cs$country.name), cs[[i]], cs$country.name)
+english <- rep(NA_character_, nrow(cs))
+for (name in priority) {
+  missing <- is.na(english)
+  english[missing] <- cs[[name]][missing]
 }
-cs$country.name.en <- cs$country.name
-cs$country.name <- NULL
+cs$country.name.en <- english
 
-# merge cs into pan
-idx <- c('country.name.en.regex', setdiff(colnames(cs), colnames(pan)))
-pan <- pan %>%
-  left_join(cs[, idx], by = 'country.name.en.regex') %>%
-  select(-matches('name$|cldr'))
+# Add time-invariant columns to the panel without copying CLDR translations.
+extra <- setdiff(names(cs), names(pan))
+extra <- extra[!grepl("cldr|name$|iso[.]name|un[.]name", extra)]
+pan <- join_codes(pan, cs[c(key, extra)])
+first <- c("country.name.en", "year")
+remaining <- setdiff(names(pan), first)
+remaining <- remaining[!grepl("name$", remaining)]
+pan <- pan[
+  order(pan$country.name.en, pan$year, method = "radix"),
+  c(first, sort(remaining, method = "radix"))
+]
+columns <- order(grepl("cldr", names(cs)), names(cs), method = "radix")
+cs <- cs[order(cs$country.name.en, method = "radix"), columns]
 
-
-###########
-#  clean  #
-###########
-
-idx <- c('country.name.en.regex', setdiff(colnames(cs), colnames(pan)))
-
-pan <- pan %>%
-  arrange(country.name.en, year) %>%
-  select(country.name.en, year, order(names(.))) %>%
-  select(-matches('cldr|name$|iso.name|un.name'))
-
-idx1 <- sort(grep('cldr', colnames(cs), value = TRUE))
-idx2 <- sort(setdiff(colnames(cs), idx1))
-
-cs <- cs[, c(idx2, idx1)] %>%
-  arrange(country.name.en)
-
-
-##########
-#  utf8  #
-##########
-
-for (col in colnames(cs)[sapply(cs, class) == 'character']) {
-  if (!all(na.omit(stringi::stri_enc_mark(cs[[col]])) == 'ASCII')) {
-    cs[[col]] <- enc2utf8(cs[[col]])
-  }
+# Retain the public data class and automatic row names of the packaged tables.
+as_dictionary <- function(data) {
+  rownames(data) <- NULL
+  class(data) <- c("tbl_df", "tbl", "data.frame")
+  data
 }
-
-for (col in colnames(pan)[sapply(pan, class) == 'character']) {
-  if (!all(na.omit(stringi::stri_enc_mark(pan[[col]])) == 'ASCII')) {
-    pan[[col]] <- enc2utf8(pan[[col]])
-  }
-}
-
-
-###########
-##  save  #
-###########
-
-codelist <- cs
-codelist_panel <- pan
-
+codelist <- as_dictionary(cs)
+# The two published R archives historically use different attribute orders.
+attributes(codelist) <- list(
+  row.names = .set_row_names(nrow(cs)),
+  names = names(cs),
+  class = class(codelist)
+)
+codelist_panel <- as_dictionary(pan)
+save(codelist, file = "r/data/codelist.rda", compress = "xz", version = 2)
 save(
-  codelist,
-  file = file.path(package_data_dir, "codelist.rda"),
+  codelist_panel,
+  file = "r/data/codelist_panel.rda",
   compress = "xz",
   version = 2
 )
-save(
-  codelist_panel,
-  file = file.path(package_data_dir, "codelist_panel.rda"),
-  compress = "xz",
-  version = 2
+write_codes(
+  cs[!startsWith(names(cs), "cldr")],
+  "dictionary/codelist_without_cldr.csv"
 )
+write_codes(pan, "dictionary/codelist_panel_without_cldr.csv")
 
-# These uncompressed files are better for seeing diffs in version control
-codelist_without_cldr <- codelist %>% select(-starts_with('cldr'))
-codelist_panel_without_cldr <- codelist_panel %>% select(-starts_with('cldr'))
-
-write_csv(
-  codelist_without_cldr,
-  file.path(dictionary_dir, "codelist_without_cldr.csv"),
-  na = ""
-)
-write_csv(
-  codelist_panel_without_cldr,
-  file.path(dictionary_dir, "codelist_panel_without_cldr.csv"),
-  na = ""
-)
-
-# Keep the Python package's compressed CSV synchronized with the R dictionary.
-dir.create(python_data_dir, recursive = TRUE, showWarnings = FALSE)
-write_csv(
-  codelist,
-  gzfile(file.path(python_data_dir, "codelist.csv.gz")),
-  na = ""
-)
-write_csv(
-  codelist_panel,
-  gzfile(file.path(python_data_dir, "codelist_panel.csv.gz")),
-  na = ""
-)
-
-# Supplementary datasets used by Python's countryname() and data loaders.
-load(file.path(package_data_dir, "countryname_dict.rda"))
-load(file.path(package_data_dir, "cldr_examples.rda"))
-write_csv(
-  countryname_dict,
-  gzfile(file.path(python_data_dir, "countryname_dict.csv.gz")),
-  na = ""
-)
-write_csv(
-  cldr_examples,
-  gzfile(file.path(python_data_dir, "cldr_examples.csv.gz")),
-  na = ""
-)
+# Export the same tables and supplementary data for the Python package.
+load("r/data/countryname_dict.rda")
+load("r/data/cldr_examples.rda")
+output <- "python/countrycode/data"
+dir.create(output, recursive = TRUE, showWarnings = FALSE)
+for (name in c(
+  "codelist",
+  "codelist_panel",
+  "countryname_dict",
+  "cldr_examples"
+)) {
+  path <- file.path(output, paste0(name, ".csv.gz"))
+  data <- get(name)
+  write_codes(data, path)
+  # Check that the exported CSV can be read without losing any values.
+  exported <- read.csv(
+    path,
+    check.names = FALSE,
+    na.strings = "",
+    encoding = "UTF-8",
+    colClasses = "character"
+  )
+  stopifnot(
+    identical(names(exported), names(data)),
+    all(mapply(function(x, y) identical(as.character(x), y), data, exported))
+  )
+}

@@ -1,10 +1,10 @@
-source(here::here('dictionary/utilities.R'))
+source("dictionary/utilities.R")
 
 get_file <- function(web) {
   tmp <- tempfile()
   download.file(web, tmp, quiet = TRUE, mode = 'wb')
-  out <- read.csv(tmp) %>%
-    setNames(tolower(names(.))) # normalize colnames
+  out <- read.csv(tmp)
+  names(out) <- tolower(names(out))
   unlink(tmp)
   return(out)
 }
@@ -16,16 +16,17 @@ panel <- get_file(
   'https://correlatesofwar.org/wp-content/uploads/system2016.csv'
 )
 
-out <- full_join(
-  codes,
-  panel,
-  by = c('ccode', 'stateabb'),
-  relationship = "many-to-many"
-) %>%
-  mutate(country = statenme) %>%
-  select(country, cowc = stateabb, cown = ccode, cow.name = statenme, year) %>%
-  # overlapping years; pick one arbitrarily
-  filter((year != 1990) | (cowc != 'GFR')) %>% # Germany vs. West Germany
-  unique # duplicates in original files
-
-out %>% write_csv('dictionary/data_cow.csv', na = "")
+x <- merge(codes, panel, by = c("ccode", "stateabb"), all = TRUE, sort = FALSE)
+out <- with(
+  x,
+  data.frame(
+    country = statenme,
+    cowc = stateabb,
+    cown = ccode,
+    cow.name = statenme,
+    year
+  )
+)
+# Germany and West Germany overlap in 1990.
+out <- subset(out, year != 1990 | cowc != "GFR")
+write_codes(unique(out), "dictionary/data_cow.csv")

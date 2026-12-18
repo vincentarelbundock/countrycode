@@ -1,13 +1,10 @@
-source(here::here("dictionary/utilities.R"))
+source("dictionary/utilities.R")
 
 # Check https://geonames.nga.mil/gns/html/countrycodes.html quarterly for the latest XLSX url
 url <- 'https://geonames.nga.mil/geonames/GNSSearch/GNSDocs/xlsdocs/GENC_ED3U17_GEC_XWALK.xlsx'
 
-# Uses DoD Root CA 3, which I don't have in my root certificate store
-httr::set_config(config(ssl_verifypeer = 0L))
-
-tmp <- tempfile()
-httr::GET(url, write_disk(tmp, overwrite = TRUE))
+tmp <- tempfile(fileext = ".xlsx")
+download.file(url, tmp, mode = "wb")
 genc <- readxl::read_excel(tmp, sheet = 'Codes_for_GE_Names', skip = 2)
 
 bad <- c(
@@ -64,18 +61,12 @@ bad <- c(
   "CONGO RIVER ISLANDS"
 )
 
-genc <-
-  genc %>%
-  dplyr::select(
-    country = Name,
-    genc2c = `2-character Code`,
-    genc3c = `3-character Code`,
-    genc3n = `Numeric Code`
-  ) %>%
-  dplyr::filter(!country %in% bad)
-
-# sanity checks
-checkmate::assert_true("NA" == genc$genc2c[tolower(genc$country) == "namibia"])
-
-# write
-genc %>% write_csv('dictionary/data_genc.csv', na = "")
+genc <- data.frame(
+  country = genc$Name,
+  genc2c = genc[["2-character Code"]],
+  genc3c = genc[["3-character Code"]],
+  genc3n = genc[["Numeric Code"]]
+)
+genc <- subset(genc, !country %in% bad)
+stopifnot(identical("NA", genc$genc2c[tolower(genc$country) == "namibia"]))
+write_codes(genc, "dictionary/data_genc.csv")

@@ -1,20 +1,14 @@
-source(here::here('dictionary/utilities.R'))
-
-# small countries not covered by V-Dem, CoW, or Polity
-# manually collected by the package maintainers
-
-idx <- read.csv("dictionary/data_small_countries.csv", na.strings = "") %>%
-  dplyr::mutate(end = replace_na(end, 2020))
-
-rec <- expand_grid(iso3c = idx$iso3c, year = min(idx$start):2020) %>%
-  left_join(idx[, c('iso3c', 'country')], by = 'iso3c')
-
-for (i in seq_len(nrow(idx))) {
-  rec <- rec %>%
-    filter(
-      (iso3c != idx$iso3c[i]) |
-        ((year >= idx$start[i]) & (year <= idx$end[i]))
-    )
-}
-
-out <- rec %>% select(country, year)
+# Small countries not covered by V-Dem, CoW, or Polity.
+# Manually collected by the package maintainers.
+events <- read.csv(
+  "dictionary/data_small_countries.csv",
+  na.strings = "",
+  encoding = "UTF-8"
+)
+events$end[is.na(events$end)] <- 2020
+events <- subset(events, start <= 2020 & start <= end)
+years <- Map(seq.int, events$start, pmin(events$end, 2020))
+small_countries <- data.frame(
+  country = rep(events$country, lengths(years)),
+  year = as.double(unlist(years))
+)

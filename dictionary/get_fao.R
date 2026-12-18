@@ -1,4 +1,4 @@
-source(here::here("dictionary/utilities.R"))
+source("dictionary/utilities.R")
 
 url <- 'http://www.fao.org/fileadmin/user_upload/countryprofiles/Excel/AllTerritoriesValidCurrentYear.xlsx'
 tmp_xlsx <- tempfile(fileext = '.xlsx')
@@ -56,25 +56,12 @@ bad <-
     "Panama, Former Canal Zone"
   )
 
-
-fao <- readxl::read_excel(tmp_xlsx) %>%
-  dplyr::select(
-    country = SNAME_EN,
-    fao = FAOSTAT_CODE,
-    #undp = UNDP_CODE, # United Nations Development Programme
-    gaul = GAUL_CODE
-  ) %>% # Global Administrative Unit Layers
-  dplyr::mutate(
-    fao = as.integer(fao),
-    gaul = as.integer(gaul),
-    country = ifelse(
-      country == 'US Minor Is.',
-      'US Minor Outlying Islands',
-      country
-    )
-  ) %>%
-  dplyr::filter(!country %in% bad)
-
+x <- readxl::read_excel(tmp_xlsx)
 unlink(tmp_xlsx)
-
-fao %>% write_csv('dictionary/data_fao.csv', na = "")
+fao <- data.frame(
+  country = x$SNAME_EN,
+  fao = as.integer(x$FAOSTAT_CODE),
+  gaul = as.integer(x$GAUL_CODE)
+)
+fao$country[fao$country %in% "US Minor Is."] <- "US Minor Outlying Islands"
+write_codes(subset(fao, !country %in% bad), "dictionary/data_fao.csv")

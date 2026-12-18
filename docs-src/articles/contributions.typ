@@ -16,6 +16,20 @@
 
 #title()
 
+= Building the dictionaries
+
+Run `make dictionary` or `Rscript --vanilla scripts/build-dictionary.R` from
+the repository root. The build uses only base R and the checked-in source
+files. It rebuilds the R tables, exports all four Python archives, and
+reads the exports back to check them against the R data.
+To compare all ten output files with a saved copy or another checkout,
+run `Rscript scripts/check-dictionary.R <reference-root>` after the build.
+
+To update a source, run its individual `dictionary/get_*.R` script before
+rebuilding. Only these optional refreshes may need internet access or
+additional packages. They use `readxl` for spreadsheets, `jsonlite` for JSON,
+`xml2` and `rvest` for XML and HTML, and `pdftools` for PDFs.
+
 = New codes
 
 New country codes are created by two files:
@@ -25,7 +39,7 @@ New country codes are created by two files:
 
 After creating those two files, you should:
 
-- Run `scripts/build-dictionary.R`
+- Run `make dictionary`
 - If the code is a valid origin code (i.e., no two countries share the same code), add it to the `valid_origin` vector in `R/countrycode.R`
 - Add the new code name to the documentation in `R/codelist.R`
 - Build the documentation using the devtools package: `devtools::document()`
